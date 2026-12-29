@@ -61,7 +61,6 @@ struct CustomToggleControl: ControlWidget {
                     systemImage: isOn ? value.onSymbol : value.offSymbol
                 )
             }
-            .controlWidgetActionHint(Text(value.actionHint))
         }
         .displayName("Custom Toggle")
         .description("Runs a saved ON/OFF control from Controls.")
