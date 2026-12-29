@@ -23,6 +23,14 @@ struct RunCustomButtonIntent: AppIntent {
             return .result()
         }
 
+        let needsConfirmation = snapshot.requiresUnlock ||
+            (snapshot.confirmDestructive && snapshot.actions.contains {
+                ActionRegistry.definition(for: $0.kind).isDestructive
+            })
+        if needsConfirmation {
+            try await requestConfirmation()
+        }
+
         let result = await ActionExecutor.shared.executeSequence(snapshot.actions, targetState: nil)
         SwiftDataStore.updateControlState(id: uuid, isOn: nil, statusMessage: result.summary)
         ControlCenter.shared.reloadControls(ofKind: AppConstants.buttonControlKind)
@@ -56,8 +64,20 @@ struct SetCustomToggleIntent: SetValueIntent {
             return .result()
         }
 
+        let needsConfirmation = snapshot.requiresUnlock ||
+            (snapshot.confirmDestructive && snapshot.actions.contains {
+                ActionRegistry.definition(for: $0.kind).isDestructive
+            })
+        if needsConfirmation {
+            try await requestConfirmation()
+        }
+
         let result = await ActionExecutor.shared.executeSequence(snapshot.actions, targetState: value)
-        SwiftDataStore.updateControlState(id: uuid, isOn: value, statusMessage: result.summary)
+        SwiftDataStore.updateControlState(
+            id: uuid,
+            isOn: result.succeeded ? value : nil,
+            statusMessage: result.summary
+        )
         ControlCenter.shared.reloadControls(ofKind: AppConstants.toggleControlKind)
         return .result()
     }
