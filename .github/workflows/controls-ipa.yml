@@ -42,7 +42,8 @@ jobs:
             echo "Invalid tag '$TAG'. Use a version such as v1.0.0."
             exit 1
           fi
-          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+          existing_tag="$(git ls-remote --tags origin "refs/tags/$TAG")"
+          if [[ -n "$existing_tag" ]]; then
             echo "Tag '$TAG' already exists. Choose a new version."
             exit 1
           fi
