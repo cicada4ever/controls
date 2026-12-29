@@ -63,7 +63,6 @@ struct CustomButtonControl: ControlWidget {
                     Text(value.subtitle)
                 }
             }
-            .controlWidgetActionHint(Text(value.actionHint))
         }
         .displayName("Custom Button")
         .description("Runs a saved one-tap control from Controls.")
