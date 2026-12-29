@@ -146,7 +146,10 @@ actor ActionExecutor {
     }
 
     private func stopTimer() -> ActionExecutionResult {
-        (UserDefaults(suiteName: AppConstants.appGroupIdentifier) ?? .standard).removeObject(forKey: activeTimerKey)
+        guard let defaults = UserDefaults(suiteName: AppConstants.appGroupIdentifier) else {
+            return ActionExecutionResult(succeeded: false, summary: "Shared app storage is unavailable", outputValue: nil)
+        }
+        defaults.removeObject(forKey: activeTimerKey)
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [activeTimerNotificationID])
         return ActionExecutionResult(succeeded: true, summary: "Timer stopped", outputValue: "Stopped")
     }
@@ -197,15 +200,21 @@ actor ActionExecutor {
 
     private func toggleMediaPlayback() async -> ActionExecutionResult {
         #if canImport(MediaPlayer)
-        await MainActor.run {
+        let command = await MainActor.run { () -> String in
             let player = MPMusicPlayerController.systemMusicPlayer
             if player.playbackState == .playing {
                 player.pause()
+                return "Pause"
             } else {
                 player.play()
+                return "Play"
             }
         }
-        return ActionExecutionResult(succeeded: true, summary: "Playback toggled", outputValue: nil)
+        return ActionExecutionResult(
+            succeeded: true,
+            summary: "\(command) command sent; playback depends on an active supported Music session",
+            outputValue: command
+        )
         #else
         return ActionExecutionResult(succeeded: false, summary: "Media unavailable", outputValue: nil)
         #endif
