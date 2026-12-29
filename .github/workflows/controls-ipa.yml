@@ -21,7 +21,7 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
 
-      - name: Build unsigned archive
+      - name: Build iOS archive
         run: |
           xcodebuild \
             -project ControlCenterBuilder.xcodeproj \
@@ -32,19 +32,19 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             archive
 
-      - name: Package unsigned IPA
+      - name: Package Controls.ipa
         run: |
           APP="$RUNNER_TEMP/ControlCenterBuilder.xcarchive/Products/Applications/ControlCenterBuilder.app"
           test -d "$APP"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
-          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/ControlCenterBuilder-unsigned.ipa"
+          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/Controls.ipa"
 
       - name: Create tagged release and attach IPA
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
-          gh release create "$TAG" "$RUNNER_TEMP/ControlCenterBuilder-unsigned.ipa" \
+          gh release create "$TAG" "$RUNNER_TEMP/Controls.ipa" \
             --title "$TAG" \
             --generate-notes
