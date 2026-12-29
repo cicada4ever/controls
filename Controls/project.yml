@@ -1,0 +1,49 @@
+name: ControlCenterBuilder
+options:
+  bundleIdPrefix: com.cicada.Controls.T3DV5MD4YZ
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  ControlCenterBuilder:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Features
+      - path: Shared
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cicada.Controls.T3DV5MD4YZ
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/ControlCenterBuilder.entitlements
+    dependencies:
+      - target: ControlsExtension
+        embed: true
+  ControlsExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ControlsExtension
+      - path: Shared
+      - path: Resources/Localizable.xcstrings
+      - path: Resources/PrivacyInfo.xcprivacy
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cicada.Controls.T3DV5MD4YZ.controls
+        INFOPLIST_FILE: ControlsExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ControlsExtension/ControlsExtension.entitlements
+        SKIP_INSTALL: YES
+  ControlCenterBuilderTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: ControlCenterBuilder

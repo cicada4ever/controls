@@ -1,0 +1,470 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		DE0441A9E6675A44BEF2218A /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = E23930B5CB3C567FBEA8E4BE; };
+		C89ED7343A6055C9989DAD6E /* ControlModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 780CF87834B8587A8FC8CC07; };
+		0F3709BA608F51D0A9032A50 /* ActionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27CA562EAB8453318B35F40F; };
+		B37381E04D7B5A4AAAD47FA9 /* SwiftDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D02914E0B3C45509A603DA0E; };
+		ECD6659BC41E5F62A5725EA3 /* ArithmeticParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40FD20C3EC7B569EBC7EB99D; };
+		A391278A3E13507684800FAE /* ActionRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAEA6C32D3C950F3AA41F485; };
+		162ADB5B22E952FD93980689 /* ActionExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3239CBB828575F94913D57; };
+		2B2C87BC7FA85B9893B99E6D /* SavedControlEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD38CD1F45DB59199B986176; };
+		7BC9BBB8C0E755368452F9D0 /* ConfigureControlIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA94F13A6155394AAFAF5EB; };
+		B2AA57A98CEB5C17ACF4A69C /* ExecuteControlIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 554B8F1216A956F4A4EED471; };
+		3097CEE178D55349AFB2177A /* ControlCenterBuilderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D980112E0654581C894BEFE7; };
+		870FDD1E0AE351FC9CA29DA3 /* ControlStoreViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31DE673C47AB572FBAAE58F9; };
+		1BF95C3015F659B68E77E8EF /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8629D5413085EBF9C568E2A; };
+		C0EB283EA05757BEA1AB07A0 /* MyControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 276F0E10EA9E5171BA996199; };
+		78D22FD050AA5D89971F2FF0 /* SFSymbolPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44FC15DD16ED59759293EC9B; };
+		B559D9AE52C75C91B31D14B6 /* ControlEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35160EB4DEE65E8DBB4BAAE6; };
+		66BE82B0D64A5718B1115397 /* ActionLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF023B2571B35BC6A1A37CD8; };
+		A2D828292C135FBF9801DAC2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1906A6DB17550A380B4FE26; };
+		380FB3A2D71E52D1A6E5CD2D /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = E23930B5CB3C567FBEA8E4BE; };
+		AF90E78407BD5679A7A9D7C8 /* ControlModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 780CF87834B8587A8FC8CC07; };
+		4EA966B9A47F53FA85A18FED /* ActionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27CA562EAB8453318B35F40F; };
+		81C03C01C2695201BDB09716 /* SwiftDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D02914E0B3C45509A603DA0E; };
+		C5AF0074301456FDA13CAF40 /* ArithmeticParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40FD20C3EC7B569EBC7EB99D; };
+		F48932796EF552EA92639C18 /* ActionRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAEA6C32D3C950F3AA41F485; };
+		0905B5323E285FDCBA6B4910 /* ActionExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3239CBB828575F94913D57; };
+		AE2AB2D4175A55D7B258AEA3 /* SavedControlEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD38CD1F45DB59199B986176; };
+		8C1ED5B611DE5B92BF551E0B /* ConfigureControlIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA94F13A6155394AAFAF5EB; };
+		45B51368441659D880F1DBB1 /* ExecuteControlIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 554B8F1216A956F4A4EED471; };
+		30820F7521855E258B91D759 /* ControlsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07EF6A7081DD5F32839607FF; };
+		67CABD74AFCA51C6BEE49030 /* CustomButtonControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29CC9130DC595AF4A1ED7DE1; };
+		7C6DFE0E3F465C418120C86C /* CustomToggleControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = D039A7BFA19F584296B2FD35; };
+		98CA40BA77415498AA2400AC /* ActionExecutorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D3F7E2A3025CBC902079AB; };
+		BB389565BA00536ABC4A6160 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A868357119CD5896894EA572; };
+		73008BBE36F053CFB75CF6EA /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 1B27DDBFE7EE5410AA5C1215; };
+		092BE41E37DB5955ABDB802C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C1A60A48E3AD51E087E6B202; };
+		30D7C438DEF25BCFBB89EDA3 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 1B27DDBFE7EE5410AA5C1215; };
+		532AB7F00FB159F0BB782FEC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C1A60A48E3AD51E087E6B202; };
+		5C57267F30065CFA97AE0684 /* ControlsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EF7F831A84945A1282692552; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		35B62B47C8A95264A4467533 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A50DD470B1925E85B4E7C1F1;
+			proxyType = 1;
+			remoteGlobalIDString = 3C6A6FF81F575040888E59C9;
+			remoteInfo = ControlsExtension;
+		};
+		BAF60FD5086A56F69568CF45 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A50DD470B1925E85B4E7C1F1;
+			proxyType = 1;
+			remoteGlobalIDString = 6D8ED2A559D958CF95E8F7F3;
+			remoteInfo = ControlCenterBuilder;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A6A3837E17B75A8B965D5720 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5C57267F30065CFA97AE0684,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		3560F237DDCA5CB5A6F7E2D6 /* ControlCenterBuilder.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "App/ControlCenterBuilder.entitlements"; sourceTree = "<group>"; };
+		D980112E0654581C894BEFE7 /* ControlCenterBuilderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/ControlCenterBuilderApp.swift"; sourceTree = "<group>"; };
+		31DE673C47AB572FBAAE58F9 /* ControlStoreViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/ControlStoreViewModel.swift"; sourceTree = "<group>"; };
+		3596A2D29BF05BD5A05833D4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "App/Info.plist"; sourceTree = "<group>"; };
+		F8629D5413085EBF9C568E2A /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/RootTabView.swift"; sourceTree = "<group>"; };
+		07EF6A7081DD5F32839607FF /* ControlsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ControlsExtension/ControlsBundle.swift"; sourceTree = "<group>"; };
+		58BC4B25B5C6545D89B9A4AC /* ControlsExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "ControlsExtension/ControlsExtension.entitlements"; sourceTree = "<group>"; };
+		29CC9130DC595AF4A1ED7DE1 /* CustomButtonControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ControlsExtension/CustomButtonControl.swift"; sourceTree = "<group>"; };
+		D039A7BFA19F584296B2FD35 /* CustomToggleControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ControlsExtension/CustomToggleControl.swift"; sourceTree = "<group>"; };
+		6D1C65CDB8355FF2B5D933D6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "ControlsExtension/Info.plist"; sourceTree = "<group>"; };
+		CF023B2571B35BC6A1A37CD8 /* ActionLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/ActionLibrary/ActionLibraryView.swift"; sourceTree = "<group>"; };
+		35160EB4DEE65E8DBB4BAAE6 /* ControlEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Editor/ControlEditorView.swift"; sourceTree = "<group>"; };
+		44FC15DD16ED59759293EC9B /* SFSymbolPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Editor/SFSymbolPickerView.swift"; sourceTree = "<group>"; };
+		276F0E10EA9E5171BA996199 /* MyControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/MyControls/MyControlsView.swift"; sourceTree = "<group>"; };
+		B1906A6DB17550A380B4FE26 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Settings/SettingsView.swift"; sourceTree = "<group>"; };
+		A868357119CD5896894EA572 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Resources/Assets.xcassets"; sourceTree = "<group>"; };
+		1B27DDBFE7EE5410AA5C1215 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Resources/Localizable.xcstrings"; sourceTree = "<group>"; };
+		C1A60A48E3AD51E087E6B202 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "Resources/PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		4B3239CBB828575F94913D57 /* ActionExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/ActionEngine/ActionExecutor.swift"; sourceTree = "<group>"; };
+		EAEA6C32D3C950F3AA41F485 /* ActionRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/ActionEngine/ActionRegistry.swift"; sourceTree = "<group>"; };
+		40FD20C3EC7B569EBC7EB99D /* ArithmeticParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/ActionEngine/ArithmeticParser.swift"; sourceTree = "<group>"; };
+		E23930B5CB3C567FBEA8E4BE /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/AppConstants.swift"; sourceTree = "<group>"; };
+		4AA94F13A6155394AAFAF5EB /* ConfigureControlIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/Intents/ConfigureControlIntents.swift"; sourceTree = "<group>"; };
+		554B8F1216A956F4A4EED471 /* ExecuteControlIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/Intents/ExecuteControlIntents.swift"; sourceTree = "<group>"; };
+		DD38CD1F45DB59199B986176 /* SavedControlEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/Intents/SavedControlEntity.swift"; sourceTree = "<group>"; };
+		27CA562EAB8453318B35F40F /* ActionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/Models/ActionModels.swift"; sourceTree = "<group>"; };
+		780CF87834B8587A8FC8CC07 /* ControlModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/Models/ControlModels.swift"; sourceTree = "<group>"; };
+		D02914E0B3C45509A603DA0E /* SwiftDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/Models/SwiftDataStore.swift"; sourceTree = "<group>"; };
+		A2D3F7E2A3025CBC902079AB /* ActionExecutorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Tests/ActionExecutorTests.swift"; sourceTree = "<group>"; };
+		5707D56463995FBE8A502F0E /* ControlCenterBuilder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ControlCenterBuilder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EF7F831A84945A1282692552 /* ControlsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ControlsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8BE77C5FD32951AA8260A96C /* ControlCenterBuilderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ControlCenterBuilderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		84FD7E1AC3315BB09BB10830 = {
+			isa = PBXGroup;
+			children = (
+				3560F237DDCA5CB5A6F7E2D6,
+				D980112E0654581C894BEFE7,
+				31DE673C47AB572FBAAE58F9,
+				3596A2D29BF05BD5A05833D4,
+				F8629D5413085EBF9C568E2A,
+				07EF6A7081DD5F32839607FF,
+				58BC4B25B5C6545D89B9A4AC,
+				29CC9130DC595AF4A1ED7DE1,
+				D039A7BFA19F584296B2FD35,
+				6D1C65CDB8355FF2B5D933D6,
+				CF023B2571B35BC6A1A37CD8,
+				35160EB4DEE65E8DBB4BAAE6,
+				44FC15DD16ED59759293EC9B,
+				276F0E10EA9E5171BA996199,
+				B1906A6DB17550A380B4FE26,
+				A868357119CD5896894EA572,
+				1B27DDBFE7EE5410AA5C1215,
+				C1A60A48E3AD51E087E6B202,
+				4B3239CBB828575F94913D57,
+				EAEA6C32D3C950F3AA41F485,
+				40FD20C3EC7B569EBC7EB99D,
+				E23930B5CB3C567FBEA8E4BE,
+				4AA94F13A6155394AAFAF5EB,
+				554B8F1216A956F4A4EED471,
+				DD38CD1F45DB59199B986176,
+				27CA562EAB8453318B35F40F,
+				780CF87834B8587A8FC8CC07,
+				D02914E0B3C45509A603DA0E,
+				A2D3F7E2A3025CBC902079AB,
+				A28F8F1A3ADE571485BED99E,
+			);
+			sourceTree = "<group>";
+		};
+		A28F8F1A3ADE571485BED99E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5707D56463995FBE8A502F0E,
+				EF7F831A84945A1282692552,
+				8BE77C5FD32951AA8260A96C,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6D8ED2A559D958CF95E8F7F3 /* ControlCenterBuilder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1F2FFC0BD8C75C899FB665B0;
+			buildPhases = (
+				F7A84727BEDF54949B655E79,
+				A1C2087BDD5355239B4A1F3E,
+				A6A3837E17B75A8B965D5720,
+			);
+			dependencies = (
+				FF0C089CDD14576DAD24E2AD,
+			);
+			name = ControlCenterBuilder;
+			productName = ControlCenterBuilder;
+			productReference = 5707D56463995FBE8A502F0E;
+			productType = "com.apple.product-type.application";
+		};
+		3C6A6FF81F575040888E59C9 /* ControlsExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A9A59C65FA8D5D9680D3E995;
+			buildPhases = (
+				B5F5291EA62D561EBC1FFB94,
+				506D5A24C1195215A72434DE,
+			);
+			dependencies = ();
+			name = ControlsExtension;
+			productName = ControlsExtension;
+			productReference = EF7F831A84945A1282692552;
+			productType = "com.apple.product-type.app-extension";
+		};
+		0CADD45362A55C69A57CB074 /* ControlCenterBuilderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 54E4C515713656D1B52521E4;
+			buildPhases = (
+				C5E37D0CF449515AB44BF65F,
+			);
+			dependencies = (
+				D6C2B6E180A45F8288DEC281,
+			);
+			name = ControlCenterBuilderTests;
+			productName = ControlCenterBuilderTests;
+			productReference = 8BE77C5FD32951AA8260A96C;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A50DD470B1925E85B4E7C1F1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 859219C21DDE536BB7F9F5E4;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = 84FD7E1AC3315BB09BB10830;
+			productRefGroup = A28F8F1A3ADE571485BED99E;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6D8ED2A559D958CF95E8F7F3,
+				3C6A6FF81F575040888E59C9,
+				0CADD45362A55C69A57CB074,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A1C2087BDD5355239B4A1F3E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB389565BA00536ABC4A6160,
+				73008BBE36F053CFB75CF6EA,
+				092BE41E37DB5955ABDB802C,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		506D5A24C1195215A72434DE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				30D7C438DEF25BCFBB89EDA3,
+				532AB7F00FB159F0BB782FEC,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F7A84727BEDF54949B655E79 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DE0441A9E6675A44BEF2218A,
+				C89ED7343A6055C9989DAD6E,
+				0F3709BA608F51D0A9032A50,
+				B37381E04D7B5A4AAAD47FA9,
+				ECD6659BC41E5F62A5725EA3,
+				A391278A3E13507684800FAE,
+				162ADB5B22E952FD93980689,
+				2B2C87BC7FA85B9893B99E6D,
+				7BC9BBB8C0E755368452F9D0,
+				B2AA57A98CEB5C17ACF4A69C,
+				3097CEE178D55349AFB2177A,
+				870FDD1E0AE351FC9CA29DA3,
+				1BF95C3015F659B68E77E8EF,
+				C0EB283EA05757BEA1AB07A0,
+				78D22FD050AA5D89971F2FF0,
+				B559D9AE52C75C91B31D14B6,
+				66BE82B0D64A5718B1115397,
+				A2D828292C135FBF9801DAC2,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B5F5291EA62D561EBC1FFB94 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				380FB3A2D71E52D1A6E5CD2D,
+				AF90E78407BD5679A7A9D7C8,
+				4EA966B9A47F53FA85A18FED,
+				81C03C01C2695201BDB09716,
+				C5AF0074301456FDA13CAF40,
+				F48932796EF552EA92639C18,
+				0905B5323E285FDCBA6B4910,
+				AE2AB2D4175A55D7B258AEA3,
+				8C1ED5B611DE5B92BF551E0B,
+				45B51368441659D880F1DBB1,
+				30820F7521855E258B91D759,
+				67CABD74AFCA51C6BEE49030,
+				7C6DFE0E3F465C418120C86C,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C5E37D0CF449515AB44BF65F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				98CA40BA77415498AA2400AC,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FF0C089CDD14576DAD24E2AD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3C6A6FF81F575040888E59C9;
+			targetProxy = 35B62B47C8A95264A4467533;
+		};
+		D6C2B6E180A45F8288DEC281 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6D8ED2A559D958CF95E8F7F3;
+			targetProxy = BAF60FD5086A56F69568CF45;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		DB144C3C69845A32B4613753 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		58DAD4EFB0B95AC487DE0502 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		725F3DE9C9445582A0AB793C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/ControlCenterBuilder.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cicada.Controls.T3DV5MD4YZ;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		D58ED29ADC5251DB9F51F677 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/ControlCenterBuilder.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cicada.Controls.T3DV5MD4YZ;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		FB55430BE1775F9398B38EC6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ControlsExtension/ControlsExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ControlsExtension/Info.plist;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cicada.Controls.T3DV5MD4YZ.controls;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		EBAC1F34E10959B8852D7CB3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ControlsExtension/ControlsExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ControlsExtension/Info.plist;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cicada.Controls.T3DV5MD4YZ.controls;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		4C37216D09B054E4845F1515 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cicada.Controls.T3DV5MD4YZ.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ControlCenterBuilder.app/ControlCenterBuilder";
+			};
+			name = Debug;
+		};
+		3638F672EF5F5CBAA6BF66AD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cicada.Controls.T3DV5MD4YZ.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ControlCenterBuilder.app/ControlCenterBuilder";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		859219C21DDE536BB7F9F5E4 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (DB144C3C69845A32B4613753, 58DAD4EFB0B95AC487DE0502);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1F2FFC0BD8C75C899FB665B0 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (725F3DE9C9445582A0AB793C, D58ED29ADC5251DB9F51F677);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A9A59C65FA8D5D9680D3E995 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (FB55430BE1775F9398B38EC6, EBAC1F34E10959B8852D7CB3);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		54E4C515713656D1B52521E4 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (4C37216D09B054E4845F1515, 3638F672EF5F5CBAA6BF66AD);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A50DD470B1925E85B4E7C1F1;
+}

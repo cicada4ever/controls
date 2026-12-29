@@ -1,0 +1,237 @@
+import SwiftData
+import SwiftUI
+
+struct ControlEditorView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+
+    let existingControl: ControlConfig?
+    let onSave: () -> Void
+
+    @State private var name: String = ""
+    @State private var template: ControlTemplateKind = .button
+    @State private var symbolName: String = "bolt.fill"
+    @State private var offSymbolName: String = "bolt.slash.fill"
+    @State private var statusLabel: String = ""
+    @State private var onLabel: String = "On"
+    @State private var offLabel: String = "Off"
+    @State private var actionHint: String = "Run control"
+    @State private var requiresUnlock: Bool = false
+    @State private var confirmDestructive: Bool = false
+    @State private var actions: [ConfiguredAction] = []
+
+    @State private var isPickingOnSymbol = false
+    @State private var isPickingOffSymbol = false
+    @State private var isAddingAction = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Template") {
+                    Picker("Type", selection: $template) {
+                        ForEach(ControlTemplateKind.allCases) { kind in
+                            Label(kind.displayName, systemImage: kind.systemImage).tag(kind)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+
+                Section("Appearance") {
+                    TextField("Control Name", text: $name)
+                    TextField("Action Button Hint", text: $actionHint)
+
+                    Button {
+                        isPickingOnSymbol = true
+                    } label: {
+                        LabeledContent(template == .toggle ? "On Symbol" : "Symbol") {
+                            Image(systemName: symbolName)
+                        }
+                    }
+
+                    if template == .button {
+                        TextField("Status Subtitle (optional)", text: $statusLabel)
+                    } else {
+                        Button {
+                            isPickingOffSymbol = true
+                        } label: {
+                            LabeledContent("Off Symbol") {
+                                Image(systemName: offSymbolName)
+                            }
+                        }
+                        TextField("On Label", text: $onLabel)
+                        TextField("Off Label", text: $offLabel)
+                    }
+                }
+
+                Section("Actions") {
+                    if actions.isEmpty {
+                        Text("Add at least one action to run when this control is tapped.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach($actions) { $action in
+                            actionEditorRow(action: $action)
+                        }
+                        .onDelete { offsets in
+                            actions.remove(atOffsets: offsets)
+                        }
+                        .onMove { source, destination in
+                            actions.move(fromOffsets: source, toOffset: destination)
+                        }
+                    }
+
+                    Button("Add Action", systemImage: "plus.circle") {
+                        isAddingAction = true
+                    }
+                }
+
+                Section("Security") {
+                    Toggle("Require Unlock", isOn: $requiresUnlock)
+                    Toggle("Confirm Destructive Steps", isOn: $confirmDestructive)
+                }
+            }
+            .navigationTitle(existingControl == nil ? "New Control" : "Edit Control")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { save() }
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .onAppear(perform: loadExisting)
+            .sheet(isPresented: $isPickingOnSymbol) {
+                SFSymbolPickerView(selectedSymbol: $symbolName)
+            }
+            .sheet(isPresented: $isPickingOffSymbol) {
+                SFSymbolPickerView(selectedSymbol: $offSymbolName)
+            }
+            .sheet(isPresented: $isAddingAction) {
+                addActionSheet
+            }
+        }
+    }
+
+    private func actionEditorRow(action: Binding<ConfiguredAction>) -> some View {
+        let def = ActionRegistry.definition(for: action.wrappedValue.kind)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label(def.title, systemImage: def.systemImage)
+                    .font(.headline)
+                Spacer()
+                Text(def.backgroundSupport.badgeText)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            if template == .toggle {
+                Picker("Run When", selection: Binding(
+                    get: { action.wrappedValue.runOnlyWhenStateMatches.map { $0 ? 1 : 2 } ?? 0 },
+                    set: { value in
+                        action.wrappedValue.runOnlyWhenStateMatches = value == 0 ? nil : (value == 1)
+                    }
+                )) {
+                    Text("Always").tag(0)
+                    Text("Turning On").tag(1)
+                    Text("Turning Off").tag(2)
+                }
+                .pickerStyle(.segmented)
+            }
+            ForEach(def.parameters) { spec in
+                TextField(
+                    spec.label,
+                    text: Binding(
+                        get: { action.wrappedValue.parameters[spec.key] ?? spec.defaultValue },
+                        set: { action.wrappedValue.parameters[spec.key] = $0 }
+                    )
+                )
+                .textFieldStyle(.roundedBorder)
+            }
+            if let note = def.limitationNote {
+                Text(note)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var addActionSheet: some View {
+        NavigationStack {
+            List {
+                ForEach(ActionRegistry.groupedByCategory(), id: \.0) { category, items in
+                    Section(category.displayName) {
+                        ForEach(items) { def in
+                            Button {
+                                var defaults: [String: String] = [:]
+                                for p in def.parameters { defaults[p.key] = p.defaultValue }
+                                actions.append(ConfiguredAction(kind: def.kind, parameters: defaults))
+                                isAddingAction = false
+                            } label: {
+                                Label(def.title, systemImage: def.systemImage)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Add Action")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { isAddingAction = false }
+                }
+            }
+        }
+    }
+
+    private func loadExisting() {
+        guard let control = existingControl else { return }
+        name = control.name
+        template = control.template
+        symbolName = control.symbolName
+        offSymbolName = control.offSymbolName
+        statusLabel = control.statusLabel
+        onLabel = control.onLabel
+        offLabel = control.offLabel
+        actionHint = control.actionHint
+        requiresUnlock = control.requiresUnlock
+        confirmDestructive = control.confirmDestructive
+        actions = control.actions
+    }
+
+    private func save() {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let control = existingControl {
+            control.name = trimmedName
+            control.template = template
+            control.symbolName = symbolName
+            control.offSymbolName = offSymbolName
+            control.statusLabel = statusLabel
+            control.onLabel = onLabel
+            control.offLabel = offLabel
+            control.actionHint = actionHint
+            control.requiresUnlock = requiresUnlock
+            control.confirmDestructive = confirmDestructive
+            control.actions = actions
+            control.updatedAt = .now
+        } else {
+            let newControl = ControlConfig(
+                name: trimmedName,
+                template: template,
+                symbolName: symbolName,
+                offSymbolName: offSymbolName,
+                statusLabel: statusLabel,
+                onLabel: onLabel,
+                offLabel: offLabel,
+                actionHint: actionHint,
+                requiresUnlock: requiresUnlock,
+                confirmDestructive: confirmDestructive,
+                actions: actions
+            )
+            modelContext.insert(newControl)
+        }
+        try? modelContext.save()
+        onSave()
+        dismiss()
+    }
+}
