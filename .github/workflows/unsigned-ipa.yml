@@ -1,4 +1,4 @@
-name: Unsigned iOS IPA
+name: Build iPA
 
 on:
   workflow_dispatch:
