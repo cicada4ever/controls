@@ -4,47 +4,98 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag"
+        description: "Release tag (for example v1.0.0)"
         required: true
+        type: string
+      ref:
+        description: "Branch, tag, or commit to build"
+        required: true
+        default: "main"
         type: string
 
 permissions:
   contents: write
 
+concurrency:
+  group: manual-ipa-release
+  cancel-in-progress: false
+
 jobs:
   build:
+    name: Build unsigned IPA
     runs-on: macos-15
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Validate release tag
+        id: release
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid tag '$TAG'. Use a version such as v1.0.0."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag '$TAG' already exists. Choose a new version."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "build_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+          xcodebuild -version
 
       - name: Build iOS archive
         run: |
+          set -o pipefail
           xcodebuild \
             -project ControlCenterBuilder.xcodeproj \
             -scheme ControlCenterBuilder \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/ControlCenterBuilder.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
             archive
 
-      - name: Package Controls.ipa
+      - name: Package unsigned Controls.ipa
+        env:
+          IPA_PATH: ${{ runner.temp }}/Controls.ipa
         run: |
+          set -euo pipefail
           APP="$RUNNER_TEMP/ControlCenterBuilder.xcarchive/Products/Applications/ControlCenterBuilder.app"
           test -d "$APP"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
-          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/Controls.ipa"
+          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/ipa/Payload" "$IPA_PATH"
+          unzip -t "$IPA_PATH"
+          test -s "$IPA_PATH"
 
-      - name: Create tagged release and attach IPA
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Controls-IPA-${{ steps.release.outputs.tag }}
+          path: ${{ runner.temp }}/Controls.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Create release and attach IPA
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ steps.release.outputs.tag }}
+          BUILD_SHA: ${{ steps.release.outputs.build_sha }}
+          IPA_PATH: ${{ runner.temp }}/Controls.ipa
         run: |
-          gh release create "$TAG" "$RUNNER_TEMP/Controls.ipa" \
-            --title "$TAG" \
-            --generate-notes
+          gh release create "$TAG" "$IPA_PATH" \
+            --title "Controls $TAG" \
+            --generate-notes \
+            --target "$BUILD_SHA"
