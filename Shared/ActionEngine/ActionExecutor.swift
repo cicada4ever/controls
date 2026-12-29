@@ -96,28 +96,53 @@ actor ActionExecutor {
     }
 
     private func startTimer(parameters: [String: String]) async -> ActionExecutionResult {
-        let minutes = Double(parameters["minutes"] ?? "25") ?? 25
-        guard minutes > 0, minutes <= 1440 else {
-            return ActionExecutionResult(succeeded: false, summary: "Invalid timer duration", outputValue: nil)
+        guard let minutes = Double(parameters["minutes"] ?? "25"),
+              minutes.isFinite, minutes > 0, minutes <= 1440 else {
+            return ActionExecutionResult(succeeded: false, summary: "Enter a timer duration from 0 to 1440 minutes", outputValue: nil)
         }
-        let label = parameters["label"].flatMap { $0.isEmpty ? nil : $0 } ?? "Focus Timer"
-        let endDate = Date().addingTimeInterval(minutes * 60)
-        (UserDefaults(suiteName: AppConstants.appGroupIdentifier) ?? .standard).set(endDate, forKey: activeTimerKey)
+        guard let defaults = UserDefaults(suiteName: AppConstants.appGroupIdentifier) else {
+            return ActionExecutionResult(succeeded: false, summary: "Shared app storage is unavailable", outputValue: nil)
+        }
 
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
-        if settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional {
-            let content = UNMutableNotificationContent()
-            content.title = label
-            content.body = "\(Int(minutes)) min timer finished."
-            content.sound = .default
-            content.interruptionLevel = .timeSensitive
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: minutes * 60, repeats: false)
-            let request = UNNotificationRequest(identifier: activeTimerNotificationID, content: content, trigger: trigger)
-            try? await center.add(request)
+        guard settings.authorizationStatus == .authorized ||
+                settings.authorizationStatus == .provisional ||
+                settings.authorizationStatus == .ephemeral else {
+            return ActionExecutionResult(succeeded: false, summary: "Enable notifications before starting a timer", outputValue: nil)
         }
 
-        return ActionExecutionResult(succeeded: true, summary: "Timer: \(Int(minutes))m", outputValue: "\(Int(minutes))m")
+        let label = parameters["label"].flatMap { $0.isEmpty ? nil : $0 } ?? "Focus Timer"
+        let duration = minutes * 60
+        let endDate = Date().addingTimeInterval(duration)
+        let content = UNMutableNotificationContent()
+        content.title = label
+        content.body = "Your timer has finished."
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: duration, repeats: false)
+        let request = UNNotificationRequest(
+            identifier: activeTimerNotificationID,
+            content: content,
+            trigger: trigger
+        )
+
+        do {
+            try await center.add(request)
+            defaults.set(endDate, forKey: activeTimerKey)
+            let durationLabel = minutes.rounded() == minutes ? "\(Int(minutes))m" : "\(minutes)m"
+            return ActionExecutionResult(
+                succeeded: true,
+                summary: "Timer started: \(durationLabel)",
+                outputValue: durationLabel
+            )
+        } catch {
+            defaults.removeObject(forKey: activeTimerKey)
+            return ActionExecutionResult(
+                succeeded: false,
+                summary: "Could not schedule timer: \(error.localizedDescription)",
+                outputValue: nil
+            )
+        }
     }
 
     private func stopTimer() -> ActionExecutionResult {
@@ -189,22 +214,50 @@ actor ActionExecutor {
     private func sendHTTPRequest(parameters: [String: String]) async -> ActionExecutionResult {
         guard let rawURL = parameters["url"],
               let url = URL(string: rawURL),
-              url.scheme?.lowercased() == "https" else {
+              url.scheme?.lowercased() == "https",
+              let host = url.host, !host.isEmpty,
+              url.user == nil, url.password == nil else {
             return ActionExecutionResult(succeeded: false, summary: "Valid HTTPS URL required", outputValue: nil)
         }
-        let method = (parameters["method"] ?? "GET").uppercased()
+
+        let method = (parameters["method"] ?? "GET")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .uppercased()
+        guard method == "GET" || method == "POST" else {
+            return ActionExecutionResult(succeeded: false, summary: "HTTP method must be GET or POST", outputValue: nil)
+        }
+
         var request = URLRequest(url: url, timeoutInterval: 8)
-        request.httpMethod = method == "POST" ? "POST" : "GET"
-        if request.httpMethod == "POST", let body = parameters["body"], !body.isEmpty {
-            request.httpBody = Data(body.utf8)
+        request.httpMethod = method
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        if method == "POST", let body = parameters["body"], !body.isEmpty {
+            let bodyData = Data(body.utf8)
+            do {
+                _ = try JSONSerialization.jsonObject(with: bodyData, options: [.fragmentsAllowed])
+            } catch {
+                return ActionExecutionResult(succeeded: false, summary: "POST body must contain valid JSON", outputValue: nil)
+            }
+            request.httpBody = bodyData
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
 
         do {
             let (_, response) = try await URLSession.shared.data(for: request)
-            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-            let ok = (200...299).contains(code)
-            return ActionExecutionResult(succeeded: ok, summary: "HTTP \(code)", outputValue: "\(code)")
+            guard let httpResponse = response as? HTTPURLResponse else {
+                return ActionExecutionResult(succeeded: false, summary: "Server returned an invalid HTTP response", outputValue: nil)
+            }
+            guard httpResponse.url?.scheme?.lowercased() == "https" else {
+                return ActionExecutionResult(succeeded: false, summary: "HTTPS redirects are required", outputValue: nil)
+            }
+
+            let code = httpResponse.statusCode
+            let succeeded = (200...299).contains(code)
+            return ActionExecutionResult(
+                succeeded: succeeded,
+                summary: "HTTP \(code)",
+                outputValue: "\(code)"
+            )
         } catch {
             return ActionExecutionResult(succeeded: false, summary: error.localizedDescription, outputValue: nil)
         }
