@@ -85,7 +85,10 @@ struct ControlEditorView: View {
                 }
 
                 Section("Security") {
-                    Toggle("Require Unlock", isOn: $requiresUnlock)
+                    Toggle("Confirm Before Running", isOn: $requiresUnlock)
+                    Text("Shows a system confirmation before running. It does not guarantee Face ID or Touch ID authentication.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     Toggle("Confirm Destructive Steps", isOn: $confirmDestructive)
                 }
             }
