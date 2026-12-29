@@ -7,10 +7,6 @@ on:
         description: "Release tag (for example v1.0.0)"
         required: true
         type: string
-      release_notes:
-        description: "Release notes"
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -48,8 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
-          NOTES: ${{ inputs.release_notes }}
         run: |
           gh release create "$TAG" "$RUNNER_TEMP/ControlCenterBuilder-unsigned.ipa" \
             --title "$TAG" \
-            --notes "$NOTES"
+            --generate-notes
