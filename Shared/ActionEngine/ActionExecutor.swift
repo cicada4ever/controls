@@ -430,7 +430,7 @@ private extension ActionExecutor {
             var seen = Set<String>()
             let values = regex.matches(in: input, range: range).compactMap { match -> String? in
                 guard let range = Range(match.range, in: input) else { return nil }
-                let url = String(input[range]).trimmingCharacters(in: CharacterSet(charactersIn: ".,;!?)\\"'"))
+                let url = String(input[range]).trimmingCharacters(in: CharacterSet(charactersIn: ".,;!?)\"'"))
                 return seen.insert(url).inserted ? url : nil
             }
             return textResult(values.joined(separator: "\n"), label: "Extracted \(values.count) URL(s)")
