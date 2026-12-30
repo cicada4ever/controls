@@ -157,6 +157,14 @@ enum ActionRegistry {
         destructive: Bool = false,
         parameters: [ActionParameterSpec] = []
     ) -> ActionDefinition {
+        let outputDrivenKinds: Set<ActionKind> = [
+            .uppercase, .lowercase, .titleCase, .trimWhitespace, .removeLineBreaks,
+            .sortLines, .removeDuplicateLines, .reverseLines, .wordCount, .characterCount,
+            .urlEncode, .urlDecode, .base64Encode, .base64Decode, .formatJSON, .minifyJSON, .slugify
+        ]
+        let finalParameters = parameters.isEmpty && outputDrivenKinds.contains(kind)
+            ? [p("text", "Input Text", "Text or {{output}}", "{{output}")]
+            : parameters
         ActionDefinition(
             kind: kind,
             title: String(localized: String.LocalizationValue(title)),
@@ -166,7 +174,7 @@ enum ActionRegistry {
             backgroundSupport: support,
             isDestructive: destructive,
             limitationNote: limitation.map { String(localized: String.LocalizationValue($0)) },
-            parameters: parameters
+            parameters: finalParameters
         )
     }
 }
