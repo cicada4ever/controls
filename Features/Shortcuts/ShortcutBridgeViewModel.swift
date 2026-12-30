@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import SwiftUI
 @preconcurrency import UserNotifications
 
 /// Coordinates shortcut profiles shared with the Control Center extension.
