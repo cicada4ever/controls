@@ -1,28 +1,23 @@
-# Control Center Builder (iOS 18+)
+# Controls (iOS 18+)
 
-Native SwiftUI + WidgetKit + App Intents + SwiftData iOS project for building configurable Apple-native Control Center controls (`ControlWidgetButton` and `ControlWidgetToggle`).
+Native SwiftUI + WidgetKit + App Intents + SwiftData app for creating configurable Apple-native Control Center controls.
 
-## Opening & Building an IPA in Xcode
+## Product behavior
 
-1. Open `ControlCenterBuilder.xcodeproj` directly in Xcode 16+ (or run `xcodegen generate` using `project.yml`).
-2. Select your Apple Developer **Team** in **Signing & Capabilities** for both:
-   - `ControlCenterBuilder`
-   - `ControlsExtension`
-3. Update the **Bundle Identifier** prefix and **App Group** (`group.com.cicada.Controls.T3DV5MD4YZ.shared` in `Shared/AppConstants.swift` and both `.entitlements` files) if deploying to your own developer account.
-4. Select an iOS 18+ iPhone (or *Any iOS Device*) and run **Product → Archive** → **Distribute App** to export an `.ipa`.
+- One primary controls screen; settings and create actions live in the navigation toolbar.
+- A short introduction appears on first launch and again when the app's marketing version changes.
+- Saved controls can be run in the app and configured in Apple's Control Gallery.
+- Native Control Center buttons and toggles execute the app's own supported App Intents.
 
-## CLI Archive & IPA Export
+## Important Shortcuts platform limitation
 
-```bash
-xcodebuild -project ControlCenterBuilder.xcodeproj \
-  -scheme ControlCenterBuilder \
-  -configuration Release \
-  -destination 'generic/platform=iOS' \
-  -archivePath build/ControlCenterBuilder.xcarchive archive
-```
+Apple does not expose a public API that lets an ordinary iOS app enumerate a person's arbitrary shortcuts or invoke them directly from its own UI. Apple's RunSystemShortcutIntent is explicitly limited to buttons in widgets and does not work as an in-app runner or as the execution mechanism for Control Center controls. Therefore this project cannot truthfully promise to run arbitrary Shortcuts-library workflows silently or expose their live internal step status.
 
-## Architecture Notes
+The current action engine is app-owned; it is not a bridge to the Shortcuts app. Do not present it as such. A future integration can expose Controls' own App Intents as actions that people can add to their shortcuts, but that is the reverse direction.
 
-- **Finite compiled controls:** Two generic `ControlWidget` types (`CustomButtonControl`, `CustomToggleControl`) backed by `AppIntentControlConfiguration` and `AppIntentControlValueProvider`. Users bind unlimited saved configurations from Apple's Control Gallery.
-- **Safe action chaining:** Pure Swift `ArithmeticParser`, `{{output}}` substitution across sequential actions, toggle state filtering, App Group SwiftData storage, and honest per-action background limitation notes.
-- **Not yet compiled in this Linux sandbox:** Verify `[unverified]` runtime behaviors (locked-state clipboard writes, inactive Apple Music playback) on a real iPhone.
+## Project
+
+- Open ControlCenterBuilder.xcodeproj in Xcode 16+ (or regenerate with XcodeGen from project.yml).
+- iOS deployment target: 18.0; Swift 6 language mode.
+- App and ControlsExtension share SwiftData through the configured App Group.
+- No build, test, or workflow was run as part of the latest UI changes.
