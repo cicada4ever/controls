@@ -8,8 +8,21 @@ struct MyControlsView: View {
 
     @Bindable var viewModel: ControlStoreViewModel
     @State private var controlToDelete: ControlConfig?
-    @State private var isCreating = false
-    @State private var isShowingSettings = false
+    @State private var activeSheet: ControlSheet?
+
+    private enum ControlSheet: Identifiable {
+        case settings
+        case create
+        case edit(ControlConfig)
+
+        var id: String {
+            switch self {
+            case .settings: "settings"
+            case .create: "create"
+            case .edit(let control): "edit-\(control.id.uuidString)"
+            }
+        }
+    }
 
     private var filtered: [ControlConfig] {
         viewModel.filteredControls(controls)
@@ -22,12 +35,7 @@ struct MyControlsView: View {
                     ContentUnavailableView {
                         Label("Your controls", systemImage: "switch.2")
                     } description: {
-                        Text("Create a control, then add it to Control Center from Apple's Control Gallery.")
-                    } actions: {
-                        Button("Create Control", systemImage: "plus") {
-                            isCreating = true
-                        }
-                        .buttonStyle(.borderedProminent)
+                        Text("Your saved controls will appear here. Tap + to create a button or toggle, then add it to Control Center.")
                     }
                 } else if verticalSizeClass == .compact {
                     landscapeGrid
@@ -40,7 +48,7 @@ struct MyControlsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        isShowingSettings = true
+                        activeSheet = .settings
                     } label: {
                         Image(systemName: "gearshape")
                     }
@@ -48,24 +56,25 @@ struct MyControlsView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        isCreating = true
+                        activeSheet = .create
                     } label: {
                         Image(systemName: "plus")
                     }
                     .accessibilityLabel("Create Control")
                 }
             }
-            .sheet(isPresented: $isShowingSettings) {
-                SettingsView(viewModel: viewModel)
-            }
-            .sheet(isPresented: $isCreating) {
-                ControlEditorView(existingControl: nil) {
-                    viewModel.reloadControlCenter()
-                }
-            }
-            .sheet(item: $viewModel.editorDraft) { control in
-                ControlEditorView(existingControl: control) {
-                    viewModel.reloadControlCenter()
+            .sheet(item: $activeSheet) { sheet in
+                switch sheet {
+                case .settings:
+                    SettingsView(viewModel: viewModel)
+                case .create:
+                    ControlEditorView(existingControl: nil) {
+                        viewModel.reloadControlCenter()
+                    }
+                case .edit(let control):
+                    ControlEditorView(existingControl: control) {
+                        viewModel.reloadControlCenter()
+                    }
                 }
             }
             .confirmationDialog(
@@ -107,11 +116,15 @@ struct MyControlsView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 12)], spacing: 12) {
                 ForEach(filtered) { control in
                     controlRow(control)
-                        .padding(12)
-                        .background(.background, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .padding(.vertical, 6)
                 }
             }
             .padding()
+        }
+        .overlay {
+            if filtered.isEmpty && !viewModel.searchText.isEmpty {
+                ContentUnavailableView.search(text: viewModel.searchText)
+            }
         }
     }
 
@@ -119,10 +132,11 @@ struct MyControlsView: View {
         let icon = control.template == .toggle
             ? (control.isOn ? control.symbolName : control.offSymbolName)
             : control.symbolName
+        let isRunning = viewModel.isRunning(control)
 
         return HStack(spacing: 12) {
             Button {
-                viewModel.editorDraft = control
+                activeSheet = .edit(control)
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: icon)
@@ -138,7 +152,11 @@ struct MyControlsView: View {
                         Text(control.template.displayName)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        if !control.lastStatusMessage.isEmpty {
+                        if isRunning {
+                            Label("Running", systemImage: "arrow.triangle.2.circlepath")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        } else if !control.lastStatusMessage.isEmpty {
                             Text(control.lastStatusMessage)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -150,22 +168,30 @@ struct MyControlsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityHint("Opens this control's settings")
 
             Button {
                 Task { await viewModel.runNow(control, in: modelContext) }
             } label: {
-                Image(systemName: control.template == .toggle
-                    ? (control.isOn ? "checkmark.circle.fill" : "circle")
-                    : "play.fill")
-                    .font(.body.weight(.semibold))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+                Group {
+                    if isRunning {
+                        ProgressView()
+                    } else {
+                        Image(systemName: control.template == .toggle
+                            ? (control.isOn ? "checkmark.circle.fill" : "circle")
+                            : "play.fill")
+                            .font(.body.weight(.semibold))
+                    }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel("Run \(control.name)")
+            .disabled(isRunning)
+            .accessibilityLabel(isRunning ? "Running \(control.name)" : "Run \(control.name)")
         }
         .contextMenu {
-            Button("Edit", systemImage: "pencil") { viewModel.editorDraft = control }
+            Button("Edit", systemImage: "pencil") { activeSheet = .edit(control) }
             Button("Duplicate", systemImage: "plus.square.on.square") {
                 viewModel.duplicate(control, in: modelContext)
             }
