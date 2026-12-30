@@ -25,6 +25,10 @@ actor ActionExecutor {
             if let required = action.runOnlyWhenStateMatches, let targetState, required != targetState {
                 continue
             }
+            if let expectedOutput = action.runOnlyWhenOutputEquals,
+               lastOutput != expectedOutput {
+                continue
+            }
 
             let resolved = substitutingPreviousOutput(in: action, previousOutput: lastOutput)
             let result = await executeSingle(resolved)
