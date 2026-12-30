@@ -53,19 +53,26 @@ enum ControlCategoryStore {
     private static let storageKey = "controls.userCategories.v1"
 
     static func load() -> [ControlCategoryDefinition] {
-        if let defaults = UserDefaults(suiteName: AppConstants.appGroupIdentifier),
-           let data = defaults.data(forKey: storageKey),
-           let saved = try? JSONDecoder().decode([ControlCategoryDefinition].self, from: data) {
-            return normalized(saved)
+        let defaults = UserDefaults(suiteName: AppConstants.appGroupIdentifier)
+        if let data = defaults?.data(forKey: storageKey) {
+            do {
+                return normalized(try JSONDecoder().decode([ControlCategoryDefinition].self, from: data))
+            } catch {
+                // Keep corrupt category data intact for recovery instead of silently overwriting it.
+                return defaultCategories
+            }
         }
 
-        let defaults = [
+        save(defaultCategories)
+        return defaultCategories
+    }
+
+    private static var defaultCategories: [ControlCategoryDefinition] {
+        [
             ControlCategoryDefinition(name: "Uncategorized", tint: .gray),
             ControlCategoryDefinition(name: "Work", tint: .blue),
             ControlCategoryDefinition(name: "Personal", tint: .purple)
         ]
-        save(defaults)
-        return defaults
     }
 
     @discardableResult
