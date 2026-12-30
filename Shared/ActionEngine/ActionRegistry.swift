@@ -116,6 +116,10 @@ enum ActionRegistry {
         make(.coinFlip, "Flip a Coin", "Returns Heads or Tails.", .utilities, "circle.lefthalf.filled"),
         make(.rollDice, "Roll Dice", "Rolls one or more standard six-sided dice.", .utilities, "die.face.5", parameters: [
             p("count", "Number of Dice (1–6)", "2", "1")
+        ]),
+        make(.triggerShortcutProfile, "Run Shortcut Profile", "Triggers a saved Apple Shortcuts profile through its notification automation bridge.", .automation, "command", support: .conditional, limitation: "Requires an existing Controls Shortcut Profile, notification permission, and its matching personal automation.", parameters: [
+            p("profileID", "Shortcut Profile ID", "Profile UUID", ""),
+            p("mode", "Mode (start or stop)", "start", "start")
         ])
     ]
 
@@ -167,13 +171,13 @@ enum ActionRegistry {
             : parameters
         ActionDefinition(
             kind: kind,
-            title: String(localized: String.LocalizationValue(title)),
-            summary: String(localized: String.LocalizationValue(summary)),
+            title: title,
+            summary: summary,
             category: category,
             systemImage: symbol,
             backgroundSupport: support,
             isDestructive: destructive,
-            limitationNote: limitation.map { String(localized: String.LocalizationValue($0)) },
+            limitationNote: limitation,
             parameters: finalParameters
         )
     }
