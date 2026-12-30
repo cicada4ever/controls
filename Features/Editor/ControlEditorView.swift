@@ -20,9 +20,16 @@ struct ControlEditorView: View {
     @State private var confirmDestructive: Bool = false
     @State private var actions: [ConfiguredAction] = []
 
-    @State private var isPickingOnSymbol = false
-    @State private var isPickingOffSymbol = false
-    @State private var isAddingAction = false
+    @State private var activeSheet: EditorSheet?
+    
+    @State private var saveErrorMessage: String?
+
+    private enum EditorSheet: String, Identifiable {
+        case onSymbol
+        case offSymbol
+        case addAction
+        var id: String { rawValue }
+    }
 
     var body: some View {
         NavigationStack {
@@ -41,7 +48,7 @@ struct ControlEditorView: View {
                     TextField("Action Button Hint", text: $actionHint)
 
                     Button {
-                        isPickingOnSymbol = true
+                        activeSheet = .onSymbol
                     } label: {
                         LabeledContent(template == .toggle ? "On Symbol" : "Symbol") {
                             Image(systemName: symbolName)
@@ -52,7 +59,7 @@ struct ControlEditorView: View {
                         TextField("Status Subtitle (optional)", text: $statusLabel)
                     } else {
                         Button {
-                            isPickingOffSymbol = true
+                            activeSheet = .offSymbol
                         } label: {
                             LabeledContent("Off Symbol") {
                                 Image(systemName: offSymbolName)
@@ -80,7 +87,7 @@ struct ControlEditorView: View {
                     }
 
                     Button("Add Action", systemImage: "plus.circle") {
-                        isAddingAction = true
+                        activeSheet = .addAction
                     }
                 }
 
@@ -100,18 +107,27 @@ struct ControlEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { save() }
-                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || actions.isEmpty)
                 }
             }
             .onAppear(perform: loadExisting)
-            .sheet(isPresented: $isPickingOnSymbol) {
-                SFSymbolPickerView(selectedSymbol: $symbolName)
+            .sheet(item: $activeSheet) { sheet in
+                switch sheet {
+                case .onSymbol:
+                    SFSymbolPickerView(selectedSymbol: $symbolName)
+                case .offSymbol:
+                    SFSymbolPickerView(selectedSymbol: $offSymbolName)
+                case .addAction:
+                    addActionSheet
+                }
             }
-            .sheet(isPresented: $isPickingOffSymbol) {
-                SFSymbolPickerView(selectedSymbol: $offSymbolName)
-            }
-            .sheet(isPresented: $isAddingAction) {
-                addActionSheet
+            .alert("Couldn't Save Control", isPresented: Binding(
+                get: { saveErrorMessage != nil },
+                set: { if !$0 { saveErrorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { saveErrorMessage = nil }
+            } message: {
+                Text(saveErrorMessage ?? "")
             }
         }
     }
@@ -169,7 +185,7 @@ struct ControlEditorView: View {
                                 var defaults: [String: String] = [:]
                                 for p in def.parameters { defaults[p.key] = p.defaultValue }
                                 actions.append(ConfiguredAction(kind: def.kind, parameters: defaults))
-                                isAddingAction = false
+                                activeSheet = nil
                             } label: {
                                 Label(def.title, systemImage: def.systemImage)
                             }
@@ -181,7 +197,7 @@ struct ControlEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { isAddingAction = false }
+                    Button("Cancel") { activeSheet = nil }
                 }
             }
         }
@@ -233,8 +249,12 @@ struct ControlEditorView: View {
             )
             modelContext.insert(newControl)
         }
-        try? modelContext.save()
-        onSave()
-        dismiss()
+        do {
+            try modelContext.save()
+            onSave()
+            dismiss()
+        } catch {
+            saveErrorMessage = error.localizedDescription
+        }
     }
 }
