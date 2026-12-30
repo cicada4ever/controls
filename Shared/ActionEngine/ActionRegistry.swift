@@ -193,13 +193,13 @@ enum ActionRegistry {
             : parameters
         ActionDefinition(
             kind: kind,
-            title: title,
-            summary: summary,
+            title: String(localized: String.LocalizationValue(title)),
+            summary: String(localized: String.LocalizationValue(summary)),
             category: category,
             systemImage: symbol,
             backgroundSupport: support,
             isDestructive: destructive,
-            limitationNote: limitation,
+            limitationNote: limitation.map { String(localized: String.LocalizationValue($0)) },
             parameters: finalParameters
         )
     }
