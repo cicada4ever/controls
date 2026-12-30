@@ -63,7 +63,7 @@ enum ControlCategoryStore {
             }
         }
 
-        save(defaultCategories)
+        _ = save(defaultCategories)
         return defaultCategories
     }
 
@@ -84,18 +84,25 @@ enum ControlCategoryStore {
             return categories
         }
         categories.append(ControlCategoryDefinition(name: cleaned, tint: tint))
-        save(categories)
-        return categories
+        return save(categories) ? categories : load()
     }
 
     static func tint(for name: String) -> ControlTintOption {
         load().first { $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }?.tint ?? .gray
     }
 
-    private static func save(_ categories: [ControlCategoryDefinition]) {
+    @discardableResult
+    private static func save(_ categories: [ControlCategoryDefinition]) -> Bool {
         guard let defaults = UserDefaults(suiteName: AppConstants.appGroupIdentifier),
-              let data = try? JSONEncoder().encode(normalized(categories)) else { return }
+              let data = try? JSONEncoder().encode(normalized(categories)) else {
+            return false
+        }
+        if let existing = defaults.data(forKey: storageKey),
+           (try? JSONDecoder().decode([ControlCategoryDefinition].self, from: existing)) == nil {
+            return false
+        }
         defaults.set(data, forKey: storageKey)
+        return defaults.synchronize()
     }
 
     private static func normalized(_ categories: [ControlCategoryDefinition]) -> [ControlCategoryDefinition] {
