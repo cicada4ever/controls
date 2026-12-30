@@ -4,11 +4,12 @@ import SwiftUI
 struct MyControlsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @Query(sort: \ControlConfig.updatedAt, order: .reverse) private var controls: [ControlConfig]
+    @Query(sort: \\ControlConfig.updatedAt, order: .reverse) private var controls: [ControlConfig]
 
     @Bindable var viewModel: ControlStoreViewModel
     @State private var controlToDelete: ControlConfig?
     @State private var isCreating = false
+    @State private var isShowingSettings = false
 
     private var filtered: [ControlConfig] {
         viewModel.filteredControls(controls)
@@ -19,11 +20,11 @@ struct MyControlsView: View {
             Group {
                 if controls.isEmpty {
                     ContentUnavailableView {
-                        Label("No Controls Yet", systemImage: "switch.2")
+                        Label("Your controls", systemImage: "switch.2")
                     } description: {
-                        Text("Create a native Button or Toggle, then add it from Apple's Control Gallery.")
+                        Text("Create a control, then add it to Control Center from Apple's Control Gallery.")
                     } actions: {
-                        Button("Create Control") {
+                        Button("Create Control", systemImage: "plus") {
                             isCreating = true
                         }
                         .buttonStyle(.borderedProminent)
@@ -34,9 +35,17 @@ struct MyControlsView: View {
                     portraitList
                 }
             }
-            .navigationTitle("My Controls")
-            .searchable(text: $viewModel.searchText, prompt: "Search controls")
+            .navigationTitle("Controls")
+            .searchable(text: $viewModel.searchText, prompt: "Find a control")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        isShowingSettings = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel("Settings")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         isCreating = true
@@ -45,6 +54,9 @@ struct MyControlsView: View {
                     }
                     .accessibilityLabel("Create Control")
                 }
+            }
+            .sheet(isPresented: $isShowingSettings) {
+                SettingsView(viewModel: viewModel)
             }
             .sheet(isPresented: $isCreating) {
                 ControlEditorView(existingControl: nil) {
@@ -70,9 +82,7 @@ struct MyControlsView: View {
                         controlToDelete = nil
                     }
                 }
-                Button("Cancel", role: .cancel) {
-                    controlToDelete = nil
-                }
+                Button("Cancel", role: .cancel) { controlToDelete = nil }
             } message: {
                 Text("Any Control Center instance pointing to this control will need to be reconfigured.")
             }
@@ -98,7 +108,7 @@ struct MyControlsView: View {
                 ForEach(filtered) { control in
                     controlRow(control)
                         .padding(12)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(.background, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
             }
             .padding()
@@ -106,7 +116,10 @@ struct MyControlsView: View {
     }
 
     private func controlRow(_ control: ControlConfig) -> some View {
-        let icon = control.template == .toggle ? (control.isOn ? control.symbolName : control.offSymbolName) : control.symbolName
+        let icon = control.template == .toggle
+            ? (control.isOn ? control.symbolName : control.offSymbolName)
+            : control.symbolName
+
         return HStack(spacing: 12) {
             Button {
                 viewModel.editorDraft = control
@@ -118,11 +131,11 @@ struct MyControlsView: View {
                         .background(.quaternary, in: Circle())
                         .accessibilityHidden(true)
 
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(control.name)
                             .font(.headline)
                             .foregroundStyle(.primary)
-                        Text("\(control.template.displayName) • \(control.actions.count) action(s)")
+                        Text(control.template.displayName)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         if !control.lastStatusMessage.isEmpty {
@@ -132,8 +145,7 @@ struct MyControlsView: View {
                                 .lineLimit(1)
                         }
                     }
-
-                    Spacer()
+                    Spacer(minLength: 8)
                 }
                 .contentShape(Rectangle())
             }
@@ -142,17 +154,24 @@ struct MyControlsView: View {
             Button {
                 Task { await viewModel.runNow(control, in: modelContext) }
             } label: {
-                Image(systemName: control.template == .toggle ? (control.isOn ? "checkmark.circle.fill" : "circle") : "play.circle")
-                    .font(.title3)
+                Image(systemName: control.template == .toggle
+                    ? (control.isOn ? "checkmark.circle.fill" : "circle")
+                    : "play.fill")
+                    .font(.body.weight(.semibold))
                     .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("Run \(control.name)")
         }
         .contextMenu {
             Button("Edit", systemImage: "pencil") { viewModel.editorDraft = control }
-            Button("Duplicate", systemImage: "plus.square.on.square") { viewModel.duplicate(control, in: modelContext) }
-            Button("Delete", systemImage: "trash", role: .destructive) { controlToDelete = control }
+            Button("Duplicate", systemImage: "plus.square.on.square") {
+                viewModel.duplicate(control, in: modelContext)
+            }
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                controlToDelete = control
+            }
         }
     }
 }
