@@ -351,7 +351,7 @@ private extension ActionExecutor {
         case .titleCase:
             return textResult(input.capitalized, label: "Title Case text ready")
         case .trimWhitespace:
-            let cleaned = input.split(whereSeparator: \\.isWhitespace).joined(separator: " ")
+            let cleaned = input.split(whereSeparator: \.isWhitespace).joined(separator: " ")
             return textResult(cleaned, label: "Whitespace cleaned")
         case .removeLineBreaks:
             let cleaned = input
@@ -369,7 +369,7 @@ private extension ActionExecutor {
         case .reverseLines:
             return textResult(input.components(separatedBy: .newlines).reversed().joined(separator: "\\n"), label: "Lines reversed")
         case .wordCount:
-            let count = input.split(whereSeparator: \\.isWhitespace).count
+            let count = input.split(whereSeparator: \.isWhitespace).count
             return ActionExecutionResult(succeeded: true, summary: "Word count: \\(count)", outputValue: String(count))
         case .characterCount:
             let count = input.count
