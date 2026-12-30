@@ -167,7 +167,7 @@ enum ActionRegistry {
             .urlEncode, .urlDecode, .base64Encode, .base64Decode, .formatJSON, .minifyJSON, .slugify
         ]
         let finalParameters = parameters.isEmpty && outputDrivenKinds.contains(kind)
-            ? [p("text", "Input Text", "Text or {{output}}", "{{output}")]
+            ? [p("text", "Input Text", "Text or {{output}}", "{{output}}")]
             : parameters
         ActionDefinition(
             kind: kind,
