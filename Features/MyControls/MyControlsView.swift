@@ -224,51 +224,33 @@ struct MyControlsView: View {
     }
 
     private func shortcutRow(_ profile: ShortcutProfile) -> some View {
-        HStack(spacing: 12) {
-            Button {
-                activeSheet = .shortcutEditor(profile)
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: profile.activeSymbol)
-                        .font(.title3)
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(profile.activeTint.systemColor)
-                        .symbolEffect(.replace)
-                        .frame(width: 30)
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(profile.normalizedName)
-                            .foregroundStyle(.primary)
-                        Text(profile.stateTitle.isEmpty ? profile.state.displayName : profile.stateTitle)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+        ControlListRow(
+            title: profile.normalizedName,
+            subtitle: profile.stateTitle.isEmpty ? profile.state.displayName : profile.stateTitle,
+            symbolName: profile.activeSymbol,
+            tint: profile.activeTint.systemColor,
+            selectionAccessibilityHint: "Edit shortcut profile",
+            menuAccessibilityLabel: "More options for \(profile.normalizedName)",
+            onSelect: { activeSheet = .shortcutEditor(profile) },
+            actionContent: {
+                Button {
+                    Task {
+                        if profile.state == .running {
+                            await shortcutViewModel.stop(profile)
+                        } else {
+                            await shortcutViewModel.run(profile)
+                        }
                     }
-                    Spacer(minLength: 0)
+                } label: {
+                    Image(systemName: profile.state == .running ? "stop.fill" : "play.fill")
+                        .font(.body.weight(.semibold))
+                        .frame(minWidth: 36, minHeight: 36)
+                        .contentShape(Rectangle())
                 }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Edit shortcut profile")
-
-            Button {
-                Task {
-                    if profile.state == .running {
-                        await shortcutViewModel.stop(profile)
-                    } else {
-                        await shortcutViewModel.run(profile)
-                    }
-                }
-            } label: {
-                Image(systemName: profile.state == .running ? "stop.fill" : "play.fill")
-                    .font(.body.weight(.semibold))
-                    .frame(minWidth: 36, minHeight: 36)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(profile.state == .running ? "Stop \(profile.normalizedName)" : "Run \(profile.normalizedName)")
-
-            Menu {
+                .buttonStyle(.borderless)
+                .accessibilityLabel(profile.state == .running ? "Stop \(profile.normalizedName)" : "Run \(profile.normalizedName)")
+            },
+            menuContent: {
                 Button("Edit", systemImage: "pencil") {
                     activeSheet = .shortcutEditor(profile)
                 }
@@ -284,14 +266,8 @@ struct MyControlsView: View {
                 Button("Delete", systemImage: "trash", role: .destructive) {
                     deleteTarget = .shortcut(profile)
                 }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .frame(width: 32, height: 36)
-                    .contentShape(Rectangle())
             }
-            .accessibilityLabel("More options for \(profile.normalizedName)")
-        }
-        .padding(.vertical, 3)
+        )
     }
 
     private func actionRow(_ control: ControlConfig) -> some View {
@@ -300,51 +276,34 @@ struct MyControlsView: View {
             ? (control.isOn ? control.symbolName : control.offSymbolName)
             : control.symbolName
 
-        return HStack(spacing: 12) {
-            Button {
-                activeSheet = .actionEditor(control)
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: symbol)
-                        .font(.title3)
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(control.tint.systemColor)
-                        .frame(width: 30)
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(control.name)
-                            .foregroundStyle(.primary)
-                        Text(isRunning ? "Running" : (control.lastStatusMessage.isEmpty ? control.template.displayName : control.lastStatusMessage))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+        return ControlListRow(
+            title: control.name,
+            subtitle: isRunning ? "Running" : (control.lastStatusMessage.isEmpty ? control.template.displayName : control.lastStatusMessage),
+            symbolName: symbol,
+            tint: control.tint.systemColor,
+            selectionAccessibilityHint: "Edit action sequence",
+            menuAccessibilityLabel: "More options for \(control.name)",
+            onSelect: { activeSheet = .actionEditor(control) },
+            actionContent: {
+                Button {
+                    Task { await viewModel.runNow(control, in: modelContext) }
+                } label: {
+                    Group {
+                        if isRunning {
+                            ProgressView()
+                        } else {
+                            Image(systemName: control.template == .toggle ? "switch.2" : "play.fill")
+                                .font(.body.weight(.semibold))
+                        }
                     }
-                    Spacer(minLength: 0)
+                    .frame(minWidth: 36, minHeight: 36)
+                    .contentShape(Rectangle())
                 }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Edit action sequence")
-
-            Button {
-                Task { await viewModel.runNow(control, in: modelContext) }
-            } label: {
-                Group {
-                    if isRunning {
-                        ProgressView()
-                    } else {
-                        Image(systemName: control.template == .toggle ? "switch.2" : "play.fill")
-                            .font(.body.weight(.semibold))
-                    }
-                }
-                .frame(minWidth: 36, minHeight: 36)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-            .disabled(isRunning)
-            .accessibilityLabel(isRunning ? "Running \(control.name)" : "Run \(control.name)")
-
-            Menu {
+                .buttonStyle(.borderless)
+                .disabled(isRunning)
+                .accessibilityLabel(isRunning ? "Running \(control.name)" : "Run \(control.name)")
+            },
+            menuContent: {
                 Button("Edit", systemImage: "pencil") {
                     activeSheet = .actionEditor(control)
                 }
@@ -354,14 +313,8 @@ struct MyControlsView: View {
                 Button("Delete", systemImage: "trash", role: .destructive) {
                     deleteTarget = .action(control)
                 }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .frame(width: 32, height: 36)
-                    .contentShape(Rectangle())
             }
-            .accessibilityLabel("More options for \(control.name)")
-        }
-        .padding(.vertical, 3)
+        )
     }
 
     private func addTimerPreset(name: String, minutes: Int) {
@@ -382,6 +335,80 @@ struct MyControlsView: View {
         )
         modelContext.insert(control)
         viewModel.saveAndReload(modelContext)
+    }
+}
+
+private struct ControlListRow<ActionContent: View, MenuContent: View>: View {
+    let title: String
+    let subtitle: String
+    let symbolName: String
+    let tint: Color
+    let selectionAccessibilityHint: String
+    let menuAccessibilityLabel: String
+    let onSelect: () -> Void
+    let actionContent: ActionContent
+    let menuContent: MenuContent
+
+    init(
+        title: String,
+        subtitle: String,
+        symbolName: String,
+        tint: Color,
+        selectionAccessibilityHint: String,
+        menuAccessibilityLabel: String,
+        onSelect: @escaping () -> Void,
+        @ViewBuilder actionContent: () -> ActionContent,
+        @ViewBuilder menuContent: () -> MenuContent
+    ) {
+        self.title = title
+        self.subtitle = subtitle
+        self.symbolName = symbolName
+        self.tint = tint
+        self.selectionAccessibilityHint = selectionAccessibilityHint
+        self.menuAccessibilityLabel = menuAccessibilityLabel
+        self.onSelect = onSelect
+        self.actionContent = actionContent()
+        self.menuContent = menuContent()
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button(action: onSelect) {
+                HStack(spacing: 12) {
+                    Image(systemName: symbolName)
+                        .font(.title3)
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(tint)
+                        .symbolEffect(.replace)
+                        .frame(width: 30)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(title)
+                            .foregroundStyle(.primary)
+                        Text(subtitle)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(selectionAccessibilityHint)
+
+            actionContent
+
+            Menu {
+                menuContent
+            } label: {
+                Image(systemName: "ellipsis")
+                    .frame(width: 32, height: 36)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(menuAccessibilityLabel)
+        }
+        .padding(.vertical, 3)
     }
 }
 
