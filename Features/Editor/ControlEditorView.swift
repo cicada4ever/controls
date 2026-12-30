@@ -10,6 +10,10 @@ struct ControlEditorView: View {
 
     @State private var name: String = ""
     @State private var template: ControlTemplateKind = .button
+    @State private var collectionName = "Uncategorized"
+    @State private var categoryDefinitions = ControlCategoryStore.load()
+    @State private var newCategoryName = ""
+    @State private var newCategoryTint: ControlTintOption = .blue
     @State private var symbolName: String = "bolt.fill"
     @State private var offSymbolName: String = "bolt.slash.fill"
     @State private var statusLabel: String = ""
@@ -29,6 +33,7 @@ struct ControlEditorView: View {
         case onSymbol
         case offSymbol
         case addAction
+        case newCategory
         var id: String { rawValue }
     }
 
@@ -42,6 +47,21 @@ struct ControlEditorView: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                }
+
+                Section("Category") {
+                    Picker("Collection", selection: $collectionName) {
+                        ForEach(categoryDefinitions) { category in
+                            Label(category.name, systemImage: "tag.fill")
+                                .foregroundStyle(category.tint.systemColor)
+                                .tag(category.name)
+                        }
+                    }
+                    Button("Create Category", systemImage: "plus") {
+                        newCategoryName = ""
+                        newCategoryTint = .blue
+                        activeSheet = .newCategory
+                    }
                 }
 
                 Section("Appearance") {
@@ -142,6 +162,8 @@ struct ControlEditorView: View {
                     SFSymbolPickerView(selectedSymbol: $offSymbolName)
                 case .addAction:
                     addActionSheet
+                case .newCategory:
+                    newCategorySheet
                 }
             }
             .alert("Couldn't Save Control", isPresented: Binding(
@@ -227,6 +249,44 @@ struct ControlEditorView: View {
             }
         }
         .padding(.vertical, 4)
+    }
+
+    private var newCategorySheet: some View {
+        NavigationStack {
+            Form {
+                TextField("Category Name", text: $newCategoryName)
+                    .textInputAutocapitalization(.words)
+                Picker("Color Tag", selection: $newCategoryTint) {
+                    ForEach(ControlTintOption.allCases) { tint in
+                        HStack {
+                            Circle().fill(tint.systemColor).frame(width: 12, height: 12)
+                            Text(tint.displayName)
+                        }
+                        .tag(tint)
+                    }
+                }
+            }
+            .navigationTitle("New Category")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { activeSheet = nil }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") { createCategory() }
+                        .disabled(newCategoryName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+
+    private func createCategory() {
+        categoryDefinitions = ControlCategoryStore.add(name: newCategoryName, tint: newCategoryTint)
+        let requestedName = newCategoryName.trimmingCharacters(in: .whitespacesAndNewlines)
+        collectionName = categoryDefinitions.first {
+            $0.name.localizedCaseInsensitiveCompare(requestedName) == .orderedSame
+        }?.name ?? "Uncategorized"
+        activeSheet = nil
     }
 
     private var filteredActionGroups: [(ActionCategory, [ActionDefinition])] {
@@ -338,6 +398,8 @@ struct ControlEditorView: View {
     private func loadExisting() {
         guard let control = existingControl else { return }
         name = control.name
+        collectionName = control.collectionName
+        categoryDefinitions = ControlCategoryStore.load()
         template = control.template
         symbolName = control.symbolName
         offSymbolName = control.offSymbolName
@@ -360,6 +422,7 @@ struct ControlEditorView: View {
 
         if let control = existingControl {
             control.name = trimmedName
+            control.collectionName = collectionName
             control.template = template
             control.symbolName = symbolName
             control.offSymbolName = offSymbolName
@@ -374,6 +437,7 @@ struct ControlEditorView: View {
         } else {
             let newControl = ControlConfig(
                 name: trimmedName,
+                collectionName: collectionName,
                 template: template,
                 symbolName: symbolName,
                 offSymbolName: offSymbolName,
@@ -396,6 +460,7 @@ struct ControlEditorView: View {
         } catch {
             if let control = existingControl, let snapshot = originalSnapshot {
                 control.name = snapshot.name
+                control.collectionName = snapshot.collectionName
                 control.template = snapshot.template
                 control.symbolName = snapshot.symbolName
                 control.offSymbolName = snapshot.offSymbolName
