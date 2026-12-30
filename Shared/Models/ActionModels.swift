@@ -9,7 +9,6 @@ enum ActionCategory: String, Codable, CaseIterable, Identifiable, Sendable {
     case media
     case network
     case time
-    case calendar
     case utilities
     case logic
     case security
@@ -27,7 +26,6 @@ enum ActionCategory: String, Codable, CaseIterable, Identifiable, Sendable {
         case .media: String(localized: "Media")
         case .network: String(localized: "Network")
         case .time: String(localized: "Time")
-        case .calendar: String(localized: "Calendar")
         case .utilities: String(localized: "Utilities")
         case .logic: String(localized: "Logic")
         case .security: String(localized: "Security")
@@ -45,7 +43,6 @@ enum ActionCategory: String, Codable, CaseIterable, Identifiable, Sendable {
         case .media: "music.note"
         case .network: "network"
         case .time: "clock"
-        case .calendar: "calendar"
         case .utilities: "function"
         case .logic: "arrow.triangle.branch"
         case .security: "lock.shield"
