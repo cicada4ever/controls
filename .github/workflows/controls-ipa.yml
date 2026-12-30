@@ -50,14 +50,24 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "build_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Select Xcode
+      - name: Validate project and toolchain
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.app/Contents/Developer
+          set -euo pipefail
+          echo "Selected developer directory: $(xcode-select -p)"
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          plutil -lint \
+            ControlCenterBuilder.xcodeproj/project.pbxproj \
+            App/Info.plist \
+            App/ControlCenterBuilder.entitlements \
+            ControlsExtension/Info.plist \
+            ControlsExtension/ControlsExtension.entitlements
+          git diff --check
+          xcodebuild -list -project ControlCenterBuilder.xcodeproj
 
       - name: Build iOS archive
         run: |
-          set -o pipefail
+          set -euo pipefail
           xcodebuild \
             -project ControlCenterBuilder.xcodeproj \
             -scheme ControlCenterBuilder \
@@ -74,7 +84,11 @@ jobs:
         run: |
           set -euo pipefail
           APP="$RUNNER_TEMP/ControlCenterBuilder.xcarchive/Products/Applications/ControlCenterBuilder.app"
+          EXTENSION="$APP/PlugIns/ControlsExtension.appex"
           test -d "$APP"
+          test -s "$APP/Info.plist"
+          test -d "$EXTENSION"
+          test -s "$EXTENSION/Info.plist"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
           ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/ipa/Payload" "$IPA_PATH"
