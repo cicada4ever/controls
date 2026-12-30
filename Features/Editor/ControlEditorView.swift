@@ -37,6 +37,17 @@ struct ControlEditorView: View {
         var id: String { rawValue }
     }
 
+    private var hasMissingRequiredParameters: Bool {
+        actions.contains { action in
+            let definition = ActionRegistry.definition(for: action.kind)
+            return definition.parameters.contains { parameter in
+                guard parameter.isRequired else { return false }
+                let value = action.parameters[parameter.key] ?? parameter.defaultValue
+                return value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Form {
