@@ -3,6 +3,23 @@ import XCTest
 
 final class ActionExecutorTests: XCTestCase {
 
+
+    func testUnreadableControlActionsCannotBeOverwritten() {
+        let control = ControlConfig(
+            name: "Preserve me",
+            template: .button,
+            actions: [ConfiguredAction(kind: .copyText, parameters: ["text": "original"])]
+        )
+        let corruptedData = Data("{not-json".utf8)
+        control.actionsJSON = corruptedData
+
+        XCTAssertFalse(control.actionsAreReadable)
+        XCTAssertTrue(control.actions.isEmpty)
+
+        control.actions = [ConfiguredAction(kind: .copyText, parameters: ["text": "replacement"])]
+        XCTAssertEqual(control.actionsJSON, corruptedData)
+    }
+
     func testEveryActionKindHasAnActionDefinition() {
         let registeredKinds = Set(ActionRegistry.all.map(\.kind))
         XCTAssertEqual(registeredKinds, Set(ActionKind.allCases))
