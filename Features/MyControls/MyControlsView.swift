@@ -44,9 +44,9 @@ struct MyControlsView: View {
     }
 
     private var controlGroups: [ControlGroup] {
-        let grouped = Dictionary(grouping: visibleControls, by: \\.collectionName)
+        let grouped = Dictionary(grouping: visibleControls, by: \.collectionName)
         let categories = ControlCategoryStore.load()
-        let orderedNames = categories.map(\\.name)
+        let orderedNames = categories.map(\.name)
         let extraNames = grouped.keys.filter { !orderedNames.contains($0) }.sorted()
         let names = orderedNames + extraNames
 
