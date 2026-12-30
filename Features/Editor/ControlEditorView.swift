@@ -411,10 +411,8 @@ struct ControlEditorView: View {
         case .media: .pink
         case .network: .cyan
         case .time: .indigo
-        case .calendar: .red
         case .utilities: .mint
         case .logic: .green
-        case .security: .gray
         case .automation: .accentColor
         }
     }
