@@ -223,6 +223,20 @@ struct ControlEditorView: View {
                 }
                 .pickerStyle(.segmented)
             }
+            TextField(
+                "Run only if previous output equals",
+                text: Binding(
+                    get: { action.wrappedValue.runOnlyWhenOutputEquals ?? "" },
+                    set: { value in
+                        let cleaned = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                        action.wrappedValue.runOnlyWhenOutputEquals = cleaned.isEmpty ? nil : cleaned
+                    }
+                ),
+                prompt: Text("Leave blank to always run")
+            )
+            .textFieldStyle(.roundedBorder)
+            .accessibilityHint("Compares the previous action's output using an exact text match.")
+
             ForEach(def.parameters) { spec in
                 if spec.key == "method" {
                     Picker(spec.label, selection: parameterBinding(action: action, key: spec.key, defaultValue: spec.defaultValue)) {
