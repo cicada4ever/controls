@@ -28,6 +28,7 @@ struct ControlEditorView: View {
 
     @State private var activeSheet: EditorSheet?
     @State private var saveErrorMessage: String?
+    @State private var actionStorageIsCorrupted = false
 
     private enum EditorSheet: String, Identifiable {
         case onSymbol
@@ -161,7 +162,7 @@ struct ControlEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { save() }
-                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || actions.isEmpty || hasMissingRequiredParameters)
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || actions.isEmpty || hasMissingRequiredParameters || actionStorageIsCorrupted)
                 }
             }
             .onAppear(perform: loadExisting)
@@ -445,12 +446,17 @@ struct ControlEditorView: View {
         tint = control.tint
         requiresUnlock = control.requiresUnlock
         confirmDestructive = control.confirmDestructive
+        guard control.actionsAreReadable else {
+            actionStorageIsCorrupted = true
+            saveErrorMessage = "Saved action data could not be decoded. The original data has been preserved; saving this control is disabled to prevent data loss."
+            return
+        }
         actions = control.actions
     }
 
     private func save() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedName.isEmpty, !actions.isEmpty, !hasMissingRequiredParameters else { return }
+        guard !trimmedName.isEmpty, !actions.isEmpty, !hasMissingRequiredParameters, !actionStorageIsCorrupted else { return }
 
         let originalSnapshot = existingControl.map { ControlConfigSnapshot(from: $0) }
         let originalUpdatedAt = existingControl?.updatedAt
