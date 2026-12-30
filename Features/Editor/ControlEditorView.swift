@@ -436,7 +436,7 @@ struct ControlEditorView: View {
 
     private func save() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedName.isEmpty, !actions.isEmpty else { return }
+        guard !trimmedName.isEmpty, !actions.isEmpty, !hasMissingRequiredParameters else { return }
 
         let originalSnapshot = existingControl.map { ControlConfigSnapshot(from: $0) }
         let originalUpdatedAt = existingControl?.updatedAt
