@@ -217,13 +217,13 @@ final class ShortcutStateStore: @unchecked Sendable {
         guard descriptor >= 0 else {
             return operation()
         }
-        guard Darwin.flock(descriptor, LOCK_EX) == 0 else {
+        guard flock(descriptor, LOCK_EX) == 0 else {
             Darwin.close(descriptor)
             return operation()
         }
 
         defer {
-            _ = Darwin.flock(descriptor, LOCK_UN)
+            _ = flock(descriptor, LOCK_UN)
             Darwin.close(descriptor)
         }
         return operation()
