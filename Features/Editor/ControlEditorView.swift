@@ -172,14 +172,34 @@ struct ControlEditorView: View {
                 .pickerStyle(.segmented)
             }
             ForEach(def.parameters) { spec in
-                TextField(
-                    spec.label,
-                    text: Binding(
+                if spec.key == "method" {
+                    Picker(spec.label, selection: Binding(
                         get: { action.wrappedValue.parameters[spec.key] ?? spec.defaultValue },
                         set: { action.wrappedValue.parameters[spec.key] = $0 }
+                    )) {
+                        Text("GET").tag("GET")
+                        Text("POST").tag("POST")
+                    }
+                } else {
+                    TextField(
+                        "",
+                        text: Binding(
+                            get: { action.wrappedValue.parameters[spec.key] ?? spec.defaultValue },
+                            set: { action.wrappedValue.parameters[spec.key] = $0 }
+                        )
                     )
-                )
-                .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.roundedBorder)
+                    .keyboardType(["minutes", "min", "max"].contains(spec.key) ? .numberPad : .default)
+                    .accessibilityLabel(spec.label)
+                    .overlay(alignment: .topLeading) {
+                        Text(spec.label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 5)
+                            .padding(.top, -8)
+                            .background(.background)
+                    }
+                }
             }
             if let note = def.limitationNote {
                 Text(note)

@@ -244,7 +244,7 @@ struct MyControlsView: View {
                 } label: {
                     Image(systemName: profile.state == .running ? "stop.fill" : "play.fill")
                         .font(.body.weight(.semibold))
-                        .frame(minWidth: 36, minHeight: 36)
+                        .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
@@ -387,7 +387,8 @@ private struct ControlListRow<ActionContent: View, MenuContent: View>: View {
                         Text(subtitle)
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                            .lineLimit(nil)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
                 }
@@ -402,7 +403,7 @@ private struct ControlListRow<ActionContent: View, MenuContent: View>: View {
                 menuContent
             } label: {
                 Image(systemName: "ellipsis")
-                    .frame(width: 32, height: 36)
+                    .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(menuAccessibilityLabel)
