@@ -52,7 +52,7 @@ struct ControlEditorView: View {
                             Image(systemName: symbolName)
                                 .symbolRenderingMode(.hierarchical)
                                 .foregroundStyle(tint.systemColor)
-                                .padding(6))
+                                .padding(6)
                         }
                     }
 
@@ -66,7 +66,7 @@ struct ControlEditorView: View {
                                 Image(systemName: offSymbolName)
                                     .symbolRenderingMode(.hierarchical)
                                     .foregroundStyle(.secondary)
-                                    .padding(6))
+                                    .padding(6)
                             }
                         }
                         TextField("On Label", text: $onLabel)
