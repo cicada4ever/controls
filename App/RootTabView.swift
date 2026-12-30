@@ -2,28 +2,33 @@ import SwiftUI
 
 struct RootTabView: View {
     @State private var viewModel = ControlStoreViewModel()
+    @AppStorage("controls.introduction.version") private var introductionVersion = ""
+    @State private var isShowingIntroduction = false
+
+    private var currentVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+    }
 
     var body: some View {
-        TabView {
-            Tab("My Controls", systemImage: "switch.2") {
-                MyControlsView(viewModel: viewModel)
+        MyControlsView(viewModel: viewModel)
+            .alert("Action Error", isPresented: Binding(
+                get: { viewModel.errorMessage != nil },
+                set: { if !$0 { viewModel.errorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { viewModel.errorMessage = nil }
+            } message: {
+                Text(viewModel.errorMessage ?? "")
             }
-            Tab("Actions", systemImage: "bolt.fill") {
-                ActionLibraryView(viewModel: viewModel)
+            .fullScreenCover(isPresented: $isShowingIntroduction) {
+                IntroductionView {
+                    introductionVersion = currentVersion
+                    isShowingIntroduction = false
+                }
             }
-            Tab("Settings", systemImage: "gearshape") {
-                SettingsView(viewModel: viewModel)
+            .task {
+                if introductionVersion != currentVersion {
+                    isShowingIntroduction = true
+                }
             }
-        }
-        .alert("Action Error", isPresented: Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) {
-                viewModel.errorMessage = nil
-            }
-        } message: {
-            Text(viewModel.errorMessage ?? "")
-        }
     }
 }
