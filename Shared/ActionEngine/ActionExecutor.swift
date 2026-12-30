@@ -289,8 +289,7 @@ actor ActionExecutor {
         let expr = (parameters["expression"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             let value = try ArithmeticParser.evaluate(expr)
-            let formatted = value.truncatingRemainder(dividingBy: 1) == 0 ? String(format: "%.0f", value) : String(format: "%g", value)
-            return ActionExecutionResult(succeeded: true, summary: "= \(formatted)", outputValue: formatted)
+            return numberResult(value, summary: "Calculated")
         } catch {
             return ActionExecutionResult(succeeded: false, summary: error.localizedDescription, outputValue: nil)
         }
