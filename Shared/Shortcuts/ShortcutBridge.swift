@@ -117,8 +117,4 @@ enum ShortcutBridge {
         }
     }
 
-    /// Text to filter on in a Shortcuts "When I receive a notification" automation.
-    static func automationFilterText(for profile: ShortcutProfile) -> String {
-        profile.token
-    }
 }
