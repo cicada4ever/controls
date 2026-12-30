@@ -382,7 +382,8 @@ private extension ActionExecutor {
             let replacement = input.replacingOccurrences(of: needle, with: parameters["replace"] ?? "")
             return textResult(replacement, label: "Text replaced")
         case .urlEncode:
-            guard let encoded = input.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
+            let safeQueryCharacters = CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+?#"))
+            guard let encoded = input.addingPercentEncoding(withAllowedCharacters: safeQueryCharacters) else {
                 return ActionExecutionResult(succeeded: false, summary: "Could not encode text", outputValue: nil)
             }
             return textResult(encoded, label: "URL-encoded text ready")
@@ -408,7 +409,12 @@ private extension ActionExecutor {
             return textResult(words.joined(separator: "-"), label: "Slug created")
 
         case .copyCurrentDate:
-            let date = String(ISO8601DateFormatter().string(from: .now).prefix(10))
+            let components = Calendar.current.dateComponents([.year, .month, .day], from: .now)
+            guard let year = components.year, let month = components.month, let day = components.day else {
+                return ActionExecutionResult(succeeded: false, summary: "Could not read the current date", outputValue: nil)
+            }
+            func twoDigits(_ value: Int) -> String { value < 10 ? "0\\(value)" : String(value) }
+            let date = "\\(year)-\\(twoDigits(month))-\\(twoDigits(day))"
             return await writeClipboard(date, summary: "Current date copied")
         case .copyCurrentTime:
             let time = Date.now.formatted(Date.FormatStyle().hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
@@ -419,10 +425,19 @@ private extension ActionExecutor {
             let value = UUID().uuidString.lowercased()
             return ActionExecutionResult(succeeded: true, summary: "UUID generated", outputValue: value)
         case .daysUntilDate:
-            guard let raw = parameters["date"], let target = ISO8601DateFormatter.dateOnly.date(from: raw) else {
+            guard let raw = parameters["date"] else {
                 return ActionExecutionResult(succeeded: false, summary: "Enter a date as yyyy-MM-dd", outputValue: nil)
             }
+            let parts = raw.split(separator: "-").compactMap { Int($0) }
             let calendar = Calendar.current
+            guard parts.count == 3,
+                  let target = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter a valid date as yyyy-MM-dd", outputValue: nil)
+            }
+            let normalized = calendar.dateComponents([.year, .month, .day], from: target)
+            guard normalized.year == parts[0], normalized.month == parts[1], normalized.day == parts[2] else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter a valid date as yyyy-MM-dd", outputValue: nil)
+            }
             let start = calendar.startOfDay(for: .now)
             let end = calendar.startOfDay(for: target)
             guard let days = calendar.dateComponents([.day], from: start, to: end).day else {
@@ -616,13 +631,5 @@ private extension ActionExecutor {
         }
         let output = value.formatted(.number.precision(.fractionLength(0...6)))
         return ActionExecutionResult(succeeded: true, summary: "\(summary): \(output)", outputValue: output)
-    }
-}
-
-private extension ISO8601DateFormatter {
-    static var dateOnly: ISO8601DateFormatter {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withFullDate]
-        return formatter
     }
 }
