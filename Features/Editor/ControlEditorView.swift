@@ -106,6 +106,12 @@ struct ControlEditorView: View {
                         activeSheet = .addAction
                     }
                     .buttonStyle(.borderless)
+
+                    if hasMissingRequiredParameters {
+                        Label("Complete the required fields in each action before saving.", systemImage: "exclamationmark.circle")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 Section("Security") {
@@ -124,7 +130,7 @@ struct ControlEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { save() }
-                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || actions.isEmpty)
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || actions.isEmpty || hasMissingRequiredParameters)
                 }
             }
             .onAppear(perform: loadExisting)
@@ -147,6 +153,17 @@ struct ControlEditorView: View {
                 Text(saveErrorMessage ?? "")
             }
         }
+    }
+
+    private func parameterBinding(
+        action: Binding<ConfiguredAction>,
+        key: String,
+        defaultValue: String
+    ) -> Binding<String> {
+        Binding(
+            get: { action.wrappedValue.parameters[key] ?? defaultValue },
+            set: { action.wrappedValue.parameters[key] = $0 }
+        )
     }
 
     private func actionEditorRow(action: Binding<ConfiguredAction>) -> some View {
@@ -175,32 +192,32 @@ struct ControlEditorView: View {
             }
             ForEach(def.parameters) { spec in
                 if spec.key == "method" {
-                    Picker(spec.label, selection: Binding(
-                        get: { action.wrappedValue.parameters[spec.key] ?? spec.defaultValue },
-                        set: { action.wrappedValue.parameters[spec.key] = $0 }
-                    )) {
+                    Picker(spec.label, selection: parameterBinding(action: action, key: spec.key, defaultValue: spec.defaultValue)) {
                         Text("GET").tag("GET")
                         Text("POST").tag("POST")
+                        Text("PUT").tag("PUT")
+                        Text("PATCH").tag("PATCH")
+                        Text("DELETE").tag("DELETE")
+                    }
+                } else if spec.key == "direction" {
+                    Picker(spec.label, selection: parameterBinding(action: action, key: spec.key, defaultValue: spec.defaultValue)) {
+                        if action.wrappedValue.kind == .convertDistance {
+                            Text("Kilometers to Miles").tag("kmToMi")
+                            Text("Miles to Kilometers").tag("miToKm")
+                        } else {
+                            Text("Celsius to Fahrenheit").tag("cToF")
+                            Text("Fahrenheit to Celsius").tag("fToC")
+                        }
                     }
                 } else {
                     TextField(
-                        "",
-                        text: Binding(
-                            get: { action.wrappedValue.parameters[spec.key] ?? spec.defaultValue },
-                            set: { action.wrappedValue.parameters[spec.key] = $0 }
-                        )
+                        spec.label,
+                        text: parameterBinding(action: action, key: spec.key, defaultValue: spec.defaultValue),
+                        prompt: Text(spec.placeholder)
                     )
                     .textFieldStyle(.roundedBorder)
-                    .keyboardType(["minutes", "min", "max"].contains(spec.key) ? .numberPad : .default)
+                    .keyboardType(["minutes", "min", "max", "amount", "number", "percent", "places", "count", "value"].contains(spec.key) ? .decimalPad : .default)
                     .accessibilityLabel(spec.label)
-                    .overlay(alignment: .topLeading) {
-                        Text(spec.label)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 5)
-                            .padding(.top, -8)
-                            .background(.background)
-                    }
                 }
             }
             if let note = def.limitationNote {
