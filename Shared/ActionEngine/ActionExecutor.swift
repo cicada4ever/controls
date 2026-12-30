@@ -540,7 +540,7 @@ private extension ActionExecutor {
             }
         case .incrementCounter:
             guard let defaults = sharedDefaults() else { return storageUnavailable() }
-            guard let key = variableKey(parameters["name"]),
+            guard let key = counterKey(parameters["name"]),
                   let amount = Double(parameters["amount"] ?? "1"), amount.isFinite else {
                 return ActionExecutionResult(succeeded: false, summary: "Enter a valid counter name and increment", outputValue: nil)
             }
@@ -562,7 +562,7 @@ private extension ActionExecutor {
             return ActionExecutionResult(succeeded: true, summary: "Variable loaded", outputValue: value)
         case .toggleBooleanFlag:
             guard let defaults = sharedDefaults() else { return storageUnavailable() }
-            guard let key = variableKey(parameters["name"]) else {
+            guard let key = flagKey(parameters["name"]) else {
                 return ActionExecutionResult(succeeded: false, summary: "Enter a flag name", outputValue: nil)
             }
             let next = !defaults.bool(forKey: key)
@@ -684,9 +684,21 @@ private extension ActionExecutor {
     }
 
     func variableKey(_ name: String?) -> String? {
+        namedStorageKey("variable", name: name)
+    }
+
+    func counterKey(_ name: String?) -> String? {
+        namedStorageKey("counter", name: name)
+    }
+
+    func flagKey(_ name: String?) -> String? {
+        namedStorageKey("flag", name: name)
+    }
+
+    func namedStorageKey(_ namespace: String, name: String?) -> String? {
         let cleaned = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !cleaned.isEmpty, cleaned.count <= 64 else { return nil }
-        return "control.variable.\(cleaned)"
+        return "control.\(namespace).\(cleaned)"
     }
 
     func storageUnavailable() -> ActionExecutionResult {
