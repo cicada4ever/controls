@@ -7,42 +7,61 @@ struct SFSymbolPickerView: View {
 
     private var matchingSymbols: [String] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return AppConstants.curatedSymbols }
-        return AppConstants.curatedSymbols.filter { $0.localizedCaseInsensitiveContains(query) }
+        let symbols = AppConstants.curatedSymbols
+        guard !query.isEmpty else { return symbols }
+        return symbols.filter { $0.localizedCaseInsensitiveContains(query) }
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 12)], spacing: 12) {
-                    ForEach(matchingSymbols, id: \.self) { symbol in
-                        Button {
-                            selectedSymbol = symbol
-                            dismiss()
-                        } label: {
-                            Image(systemName: symbol)
-                                .font(.title2)
-                                .frame(width: 52, height: 52)
-                                .background(
-                                    selectedSymbol == symbol ? Color.accentColor.opacity(0.2) : Color.secondary.opacity(0.1),
-                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                )
-                                .foregroundStyle(selectedSymbol == symbol ? Color.accentColor : .primary)
+                VStack(alignment: .leading, spacing: 16) {
+                    if matchingSymbols.isEmpty {
+                        ContentUnavailableView.search(text: searchText)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 32)
+                    } else {
+                        GlassEffectContainer(spacing: 10) {
+                            LazyVGrid(
+                                columns: [GridItem(.adaptive(minimum: 58), spacing: 10)],
+                                spacing: 10
+                            ) {
+                                ForEach(matchingSymbols, id: \.self) { symbol in
+                                    symbolButton(symbol)
+                                }
+                            }
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(symbol)
                     }
                 }
-                .padding()
+                .padding(16)
             }
-            .navigationTitle("Choose Symbol")
+            .navigationTitle(String(localized: "Choose Symbol"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $searchText, prompt: "Filter symbols")
+            .searchable(text: $searchText, prompt: String(localized: "Filter symbols"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(String(localized: "Cancel")) { dismiss() }
                 }
             }
         }
+    }
+
+    private func symbolButton(_ symbol: String) -> some View {
+        let isSelected = selectedSymbol == symbol
+        return Button {
+            selectedSymbol = symbol
+            dismiss()
+        } label: {
+            Image(systemName: symbol)
+                .font(.title2)
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(isSelected ? Color.accentColor : .primary)
+                .frame(width: 56, height: 56)
+                .glassEffect(isSelected ? LiquidGlassMaterial.interactive : LiquidGlassMaterial.regular,
+                             in: .rect(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(symbol)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }

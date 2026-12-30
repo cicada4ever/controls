@@ -8,6 +8,8 @@ struct ButtonControlValue: Sendable {
     let subtitle: String
     let symbolName: String
     let actionHint: String
+    let tint: ControlTintOption
+    let requiresAuthentication: Bool
 }
 
 struct CustomButtonValueProvider: AppIntentControlValueProvider {
@@ -16,17 +18,21 @@ struct CustomButtonValueProvider: AppIntentControlValueProvider {
             return ButtonControlValue(
                 controlID: control.id,
                 title: control.name,
-                subtitle: "Ready",
+                subtitle: String(localized: "Ready"),
                 symbolName: control.symbolName,
-                actionHint: "Run control"
+                actionHint: String(localized: "Run control"),
+                tint: .accent,
+                requiresAuthentication: false
             )
         }
         return ButtonControlValue(
             controlID: nil,
-            title: "Custom Button",
-            subtitle: "Configure",
+            title: String(localized: "Custom Button"),
+            subtitle: String(localized: "Configure"),
             symbolName: "bolt.fill",
-            actionHint: "Run control"
+            actionHint: String(localized: "Run control"),
+            tint: .accent,
+            requiresAuthentication: false
         )
     }
 
@@ -41,7 +47,9 @@ struct CustomButtonValueProvider: AppIntentControlValueProvider {
             title: snapshot.name,
             subtitle: subtitle,
             symbolName: snapshot.symbolName,
-            actionHint: snapshot.actionHint
+            actionHint: snapshot.actionHint,
+            tint: snapshot.tint,
+            requiresAuthentication: snapshot.requiresUnlock
         )
     }
 }
@@ -56,6 +64,8 @@ struct CustomButtonControl: ControlWidget {
                 action: RunCustomButtonIntent(controlID: value.controlID ?? UUID())
             ) {
                 Label(value.title, systemImage: value.symbolName)
+                    .controlWidgetActionHint(LocalizedStringResource(stringLiteral: value.actionHint))
+                    .controlWidgetStatus(LocalizedStringResource(stringLiteral: value.subtitle.isEmpty ? value.title : value.subtitle))
             } actionLabel: { isRunning in
                 if isRunning {
                     Text("Running…")
@@ -63,6 +73,8 @@ struct CustomButtonControl: ControlWidget {
                     Text(value.subtitle)
                 }
             }
+            .tint(value.tint.systemColor)
+            .privacySensitive(value.requiresAuthentication)
         }
         .displayName("Custom Button")
         .description("Runs a saved one-tap control from Controls.")

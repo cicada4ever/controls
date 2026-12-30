@@ -1,25 +1,47 @@
-# Controls (iOS 18+)
+# Controls (iOS 27+)
 
-Native SwiftUI + WidgetKit + App Intents + SwiftData app for creating configurable Apple-native Control Center controls.
+Native SwiftUI + WidgetKit + App Intents + SwiftData app for creating configurable Apple-native Control Center controls, with a genuine Liquid Glass redesign built only from official Apple frameworks, SF Symbols, system colors, and system materials.
 
 ## Product behavior
 
-- One primary controls screen; settings and create actions live in the navigation toolbar.
+- Four root destinations: **Controls**, **Shortcuts**, **Actions**, and **Settings**, using SwiftUI's iOS 27 tab API with a minimizing Liquid Glass tab bar and sidebar-adaptable layout on iPad.
+- The primary interactive layer uses Apple's real Liquid Glass APIs — `Glass`, `glassEffect(_:in:)`, `GlassEffectContainer`, `glassEffectID`, and the system `.glass` / `.glassProminent` button styles. Content cards use system materials; no custom blur, vibrancy, third-party package, or copied asset is used.
+- Saved custom buttons and toggles can be run in the app and added to Control Center. They execute Controls-owned App Intents with `openAppWhenRun = false`.
 - A short introduction appears on first launch and again when the app marketing version or build number changes.
-- Saved controls can be run in the app and configured in Apple's Control Gallery.
-- The app shows an in-progress indicator while a saved control is running, then displays its latest result.
-- Native Control Center buttons and toggles execute the app's own supported App Intents.
 
-## Important Shortcuts platform limitation
+## Running Apple Shortcuts from Control Center
 
-Apple does not expose a public API that lets an ordinary iOS app enumerate a person's arbitrary shortcuts or invoke them directly from its own UI. Apple's RunSystemShortcutIntent is explicitly limited to buttons in widgets and does not work as an in-app runner or as the execution mechanism for Control Center controls. Therefore this project cannot truthfully promise to run arbitrary Shortcuts-library workflows silently or expose their live internal step status.
+Apple documents `RunSystemShortcutIntent` for **widget buttons**. It does not provide an app-controlled way to enumerate a person's Shortcuts library or invoke an arbitrary shortcut from a Control Center control. Controls therefore implements both official paths that Apple exposes:
 
-The current action engine is app-owned; it is not a bridge to the Shortcuts app. Do not present it as such. A future integration can expose Controls' own App Intents as actions that people can add to their shortcuts, but that is the reverse direction.
+### 1. Control Center Shortcut Button / Shortcut Toggle profiles
+
+Each profile has a stable trigger token stored in the shared App Group container. Tapping the Control Center control runs a Controls App Intent with `openAppWhenRun = false`; the intent marks the profile as running, posts a local notification containing the token, and reloads the controls.
+
+The person pairs the profile with their own Shortcuts personal automation:
+
+1. Create the shortcut they want to run.
+2. In **Shortcuts → Automations**, create a personal automation for **When I receive a notification from Controls**.
+3. Set the notification **Body Contains** filter to the profile token shown in Controls.
+4. Run their shortcut.
+5. At the end of the shortcut, add Controls' **Set Shortcut Control State** action to report Completed, Needs Attention, Running, Ready, or a custom state with optional title/detail text.
+
+The callback updates the shared profile state and reloads the Control Center templates, so the tile's symbol, tint, status text, Action Button hint, and toggle state change live — without opening Controls or Shortcuts for the App Intent callback itself.
+
+### 2. Home Screen Shortcut Launcher widget
+
+The iOS 27 `ShortcutLauncherWidget` lets a person choose an Apple Shortcut during widget configuration. Its button uses `RunSystemShortcutIntent(shortcut:)`, which Apple documents specifically for widget buttons, so the chosen shortcut runs directly from the widget. The same widget can also display a live Controls shortcut profile and trigger it through the bridge above.
+
+`SystemShortcut` remains opaque: Controls never reads a shortcut's internal actions, parameters, or implementation details.
+
+## Dynamic state and size
+
+- **State:** Ready, Running, Completed, Needs Attention, and Custom. Each state drives the active symbol, tint, compact/expanded value text, momentary status, action hint, privacy redaction, and toggle on/off presentation. Running profiles automatically recover to Needs Attention after 15 minutes if no Shortcuts callback arrives.
+- **Size:** Control Center renders each control template at the tile sizes the person chooses in Apple's Control Gallery (small, medium, large). A profile's information-density setting (Automatic, Compact, Regular, Detailed) selects how much text stays legible at each size; the app's live preview uses real Liquid Glass to show the same presentations.
 
 ## Project
 
-- Open ControlCenterBuilder.xcodeproj in Xcode 16+ (or regenerate with XcodeGen from project.yml).
-- iOS deployment target: 18.0; Swift 6 language mode.
-- App and ControlsExtension share SwiftData through the configured App Group.
-- Liquid Glass is provided by the system's native toolbar appearance on supported OS versions; older supported iOS versions use their native toolbar appearance.
-- Build, test, and workflow execution were intentionally skipped for this revision.
+- Open `ControlCenterBuilder.xcodeproj` in Xcode 27, or regenerate it with XcodeGen from `project.yml`.
+- iOS deployment target: 27.0; Swift 6 language mode with strict concurrency; iPhone and iPad (`TARGETED_DEVICE_FAMILY = 1,2`).
+- The app and `ControlsExtension` share SwiftData and the Shortcuts bridge state through the configured App Group.
+- Only official Apple developer assets and resources are used: SwiftUI/WidgetKit/App Intents system components, SF Symbols, system colors, and Apple system materials.
+- Build, test, and workflow execution were intentionally skipped for this revision, per the project instruction not to run builds.
