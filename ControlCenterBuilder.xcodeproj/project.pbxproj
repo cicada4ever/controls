@@ -44,6 +44,7 @@
 		30D7C438DEF25BCFBB89EDA3 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 1B27DDBFE7EE5410AA5C1215; };
 		532AB7F00FB159F0BB782FEC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C1A60A48E3AD51E087E6B202; };
 		5C57267F30065CFA97AE0684 /* ControlsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EF7F831A84945A1282692552; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A7C4B81E6D2F4A90B5E371C2 /* IntroductionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4F9A6C27B1E4380A5D92F61; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -110,6 +111,7 @@
 		5707D56463995FBE8A502F0E /* ControlCenterBuilder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ControlCenterBuilder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EF7F831A84945A1282692552 /* ControlsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ControlsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BE77C5FD32951AA8260A96C /* ControlCenterBuilderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ControlCenterBuilderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D4F9A6C27B1E4380A5D92F61 /* IntroductionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/IntroductionView.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -121,6 +123,7 @@
 				31DE673C47AB572FBAAE58F9,
 				3596A2D29BF05BD5A05833D4,
 				F8629D5413085EBF9C568E2A,
+				D4F9A6C27B1E4380A5D92F61,
 				07EF6A7081DD5F32839607FF,
 				58BC4B25B5C6545D89B9A4AC,
 				29CC9130DC595AF4A1ED7DE1,
@@ -271,6 +274,7 @@
 				3097CEE178D55349AFB2177A,
 				870FDD1E0AE351FC9CA29DA3,
 				1BF95C3015F659B68E77E8EF,
+				A7C4B81E6D2F4A90B5E371C2,
 				C0EB283EA05757BEA1AB07A0,
 				78D22FD050AA5D89971F2FF0,
 				B559D9AE52C75C91B31D14B6,

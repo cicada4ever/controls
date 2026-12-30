@@ -2,6 +2,7 @@ import SwiftUI
 @preconcurrency import UserNotifications
 
 struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
     @Bindable var viewModel: ControlStoreViewModel
     @State private var notificationStatus = "Checking…"
     @State private var savedFiles: [URL] = []
@@ -9,19 +10,14 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("How to Add Controls") {
-                    LabeledContent("1", value: "Swipe down to open Control Center.")
-                    LabeledContent("2", value: "Touch and hold an empty area, then tap Add a Control.")
-                    LabeledContent("3", value: "Search for Controls and pick Button or Toggle.")
-                    LabeledContent("4", value: "Tap the added control to choose your saved configuration.")
-                }
-
-                Section("Control Center Sync") {
+                Section("Add to Control Center") {
+                    Text("Open Control Center, touch and hold, then choose Add a Control.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                     Button("Reload All Controls", systemImage: "arrow.clockwise") {
                         viewModel.reloadControlCenter()
                     }
                 }
-
                 Section("Notifications") {
                     LabeledContent("Permission", value: notificationStatus)
                     Button("Request Notification Permission") {
@@ -31,9 +27,8 @@ struct SettingsView: View {
                         }
                     }
                 }
-
                 if !savedFiles.isEmpty {
-                    Section("Action Files") {
+                    Section("Saved Files") {
                         ForEach(savedFiles, id: \.self) { url in
                             ShareLink(item: url) {
                                 Label(url.lastPathComponent, systemImage: "doc.text")
@@ -41,14 +36,19 @@ struct SettingsView: View {
                         }
                     }
                 }
-
-                Section("Capabilities & Limits") {
-                    Text("Controls execute through Apple's public App Intents and WidgetKit APIs. System settings such as Wi-Fi, Bluetooth, Focus, and private third-party app actions cannot be toggled directly.")
+                Section("About Shortcuts") {
+                    Text("iOS does not provide apps with a public API to browse or run arbitrary shortcuts from a person's Shortcuts library. Apple's RunSystemShortcutIntent is restricted to widget buttons; it cannot power an in-app runner or a Control Center control. Controls currently runs its own supported actions through App Intents.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
             .task {
                 await refreshNotificationStatus()
                 loadSavedFiles()

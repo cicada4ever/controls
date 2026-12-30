@@ -7,8 +7,12 @@ import WidgetKit
 @MainActor
 final class ControlStoreViewModel {
     var searchText = ""
-    var editorDraft: ControlConfig?
     var errorMessage: String?
+    private(set) var runningControlIDs: Set<UUID> = []
+
+    func isRunning(_ control: ControlConfig) -> Bool {
+        runningControlIDs.contains(control.id)
+    }
 
     func filteredControls(_ controls: [ControlConfig]) -> [ControlConfig] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -49,6 +53,10 @@ final class ControlStoreViewModel {
     }
 
     func runNow(_ control: ControlConfig, in context: ModelContext) async {
+        guard !runningControlIDs.contains(control.id) else { return }
+        runningControlIDs.insert(control.id)
+        defer { runningControlIDs.remove(control.id) }
+
         let targetState: Bool? = control.template == .toggle ? !control.isOn : nil
         let result = await ActionExecutor.shared.executeSequence(control.actions, targetState: targetState)
         if let targetState, result.succeeded {
