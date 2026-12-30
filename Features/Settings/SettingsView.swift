@@ -10,8 +10,10 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Control Center") {
-                    LabeledContent("Add controls", value: "Open Control Center, touch and hold, then choose Add a Control.")
+                Section("Add to Control Center") {
+                    Text("Open Control Center, touch and hold, then choose Add a Control.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                     Button("Reload All Controls", systemImage: "arrow.clockwise") {
                         viewModel.reloadControlCenter()
                     }
