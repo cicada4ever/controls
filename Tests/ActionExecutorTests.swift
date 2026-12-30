@@ -36,6 +36,40 @@ final class ActionExecutorTests: XCTestCase {
         XCTAssertEqual(definition.parameters.first(where: { $0.key == "url" })?.isRequired, true)
     }
 
+
+    func testEmailExtractionDeduplicatesAddresses() async {
+        let action = ConfiguredAction(
+            kind: .extractEmails,
+            parameters: ["text": "Contact a@example.com or b@example.org; a@example.com"]
+        )
+
+        let result = await ActionExecutor.shared.executeSequence([action], targetState: nil)
+        XCTAssertTrue(result.succeeded)
+        XCTAssertEqual(result.outputValue, "a@example.com\\nb@example.org")
+    }
+
+    func testTrackingParameterCleanupPreservesUsefulQueryItems() async {
+        let action = ConfiguredAction(
+            kind: .cleanTrackingParameters,
+            parameters: ["text": "https://example.com/article?utm_source=newsletter&id=42&fbclid=tracking"]
+        )
+
+        let result = await ActionExecutor.shared.executeSequence([action], targetState: nil)
+        XCTAssertTrue(result.succeeded)
+        XCTAssertEqual(result.outputValue, "https://example.com/article?id=42")
+    }
+
+    func testSHA256ActionUsesExpectedDigest() async {
+        let action = ConfiguredAction(kind: .sha256Hash, parameters: ["text": "abc"])
+        let result = await ActionExecutor.shared.executeSequence([action], targetState: nil)
+
+        XCTAssertTrue(result.succeeded)
+        XCTAssertEqual(
+            result.outputValue,
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        )
+    }
+
     func testArithmeticParserBasicOperations() throws {
         XCTAssertEqual(try ArithmeticParser.evaluate("2 + 3 * 4"), 14)
         XCTAssertEqual(try ArithmeticParser.evaluate("(2 + 3) * 4"), 20)
