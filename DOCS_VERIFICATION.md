@@ -23,27 +23,46 @@
 
 ## SF Symbols
 
-New symbol names introduced in action metadata:
+Action metadata currently references these SF Symbols:
+
+- `arrow.left.arrow.right`
+- `arrow.up.arrow.down`
+- `bell.badge.fill`
+- `calendar`
+- `circle.lefthalf.filled`
 - `clipboard`
+- `clock.fill`
+- `command`
+- `curlybraces`
+- `dice.fill`
+- `die.face.5`
+- `doc.badge.plus`
+- `doc.on.clipboard`
+- `doc.text`
+- `envelope`
+- `function`
+- `iphone.radiowaves.left.and.right`
+- `line.3.horizontal.decrease`
+- `link`
+- `list.bullet`
+- `magnifyingglass`
+- `network`
+- `note.text`
+- `number`
+- `percent`
+- `playpause.fill`
+- `plus.circle`
+- `plus.forwardslash.minus`
+- `stop.circle`
+- `switch.2`
+- `text.alignleft`
 - `textformat`
 - `textformat.abc`
-- `text.alignleft`
-- `list.number`
-- `line.3.horizontal.decrease`
-- `arrow.up.arrow.down`
-- `text.word.spacing`
-- `text.magnifyingglass`
-- `chevron.left.forwardslash.chevron.right`
-- `curlybraces`
-- `character.cursor.ibeam`
-- `calendar.badge.clock`
-- `equal.square`
-- `arrow.down.doc`
-- `percent`
 - `thermometer`
-- `die.face.5`
+- `timer`
+- `trash`
 
-**Availability:** not checked in the current SDK/SF Symbols app. Use the existing symbol picker or replace any missing symbol with a confirmed SF Symbol before release.
+**Availability:** names were checked for consistency against the repository's SF Symbol usage and curated-symbol list, but exact availability was not checked in the current Xcode 27 SDK or SF Symbols app. Treat symbol availability as unverified until compiler/device inspection.
 
 ## Entitlements and capabilities
 
