@@ -15,7 +15,6 @@ struct ControlEditorView: View {
     @State private var statusLabel: String = ""
     @State private var onLabel: String = "On"
     @State private var offLabel: String = "Off"
-    @State private var actionHint: String = "Run control"
     @State private var requiresUnlock: Bool = false
     @State private var confirmDestructive: Bool = false
     @State private var actions: [ConfiguredAction] = []
@@ -45,7 +44,6 @@ struct ControlEditorView: View {
 
                 Section("Appearance") {
                     TextField("Control Name", text: $name)
-                    TextField("Action Button Hint", text: $actionHint)
 
                     Button {
                         activeSheet = .onSymbol
@@ -212,7 +210,6 @@ struct ControlEditorView: View {
         statusLabel = control.statusLabel
         onLabel = control.onLabel
         offLabel = control.offLabel
-        actionHint = control.actionHint
         requiresUnlock = control.requiresUnlock
         confirmDestructive = control.confirmDestructive
         actions = control.actions
@@ -228,7 +225,6 @@ struct ControlEditorView: View {
             control.statusLabel = statusLabel
             control.onLabel = onLabel
             control.offLabel = offLabel
-            control.actionHint = actionHint
             control.requiresUnlock = requiresUnlock
             control.confirmDestructive = confirmDestructive
             control.actions = actions
@@ -242,7 +238,6 @@ struct ControlEditorView: View {
                 statusLabel: statusLabel,
                 onLabel: onLabel,
                 offLabel: offLabel,
-                actionHint: actionHint,
                 requiresUnlock: requiresUnlock,
                 confirmDestructive: confirmDestructive,
                 actions: actions
