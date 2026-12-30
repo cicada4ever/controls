@@ -177,9 +177,18 @@ final class ControlConfig {
         set { tintRawValue = newValue.rawValue }
     }
 
+    var actionsAreReadable: Bool {
+        (try? JSONDecoder().decode([ConfiguredAction].self, from: actionsJSON)) != nil
+    }
+
     var actions: [ConfiguredAction] {
         get { (try? JSONDecoder().decode([ConfiguredAction].self, from: actionsJSON)) ?? [] }
-        set { actionsJSON = (try? JSONEncoder().encode(newValue)) ?? Data("[]".utf8) }
+        set {
+            guard actionsAreReadable, let encoded = try? JSONEncoder().encode(newValue) else {
+                return
+            }
+            actionsJSON = encoded
+        }
     }
 }
 
