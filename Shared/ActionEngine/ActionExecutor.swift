@@ -542,6 +542,25 @@ private extension ActionExecutor {
             let rolls = (0..<count).map { _ in Int.random(in: 1...6) }
             return ActionExecutionResult(succeeded: true, summary: "Rolled: \\(rolls.map(String.init).joined(separator: ", "))", outputValue: rolls.map(String.init).joined(separator: ", "))
 
+        case .triggerShortcutProfile:
+            guard let rawID = parameters["profileID"],
+                  let profileID = UUID(uuidString: rawID),
+                  ShortcutStateStore.shared.profile(id: profileID) != nil else {
+                return ActionExecutionResult(succeeded: false, summary: "Select a valid saved Shortcut Profile UUID", outputValue: nil)
+            }
+            let mode = (parameters["mode"] ?? "start").lowercased()
+            guard mode == "start" || mode == "stop" else {
+                return ActionExecutionResult(succeeded: false, summary: "Shortcut mode must be start or stop", outputValue: nil)
+            }
+            let outcome = await ShortcutBridge.trigger(
+                profileID: profileID,
+                action: mode == "stop" ? .stop : .start
+            )
+            guard outcome.isSuccess else {
+                return ActionExecutionResult(succeeded: false, summary: outcome.failureDetail, outputValue: nil)
+            }
+            return ActionExecutionResult(succeeded: true, summary: "Shortcut profile triggered", outputValue: profileID.uuidString)
+
         default:
             return ActionExecutionResult(succeeded: false, summary: "This action is not implemented", outputValue: nil)
         }
