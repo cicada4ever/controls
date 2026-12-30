@@ -57,8 +57,16 @@ jobs:
       - name: Validate project and toolchain
         run: |
           set -euo pipefail
+          if [[ -d /Applications/Xcode_27.app/Contents/Developer ]]; then
+            sudo xcode-select -s /Applications/Xcode_27.app/Contents/Developer
+          fi
           echo "Selected developer directory: $(xcode-select -p)"
-          xcodebuild -version
+          toolchain="$(xcodebuild -version)"
+          printf '%s\\n' "$toolchain"
+          if ! grep -Eq '^Xcode 27([.]|$)' <<< "$toolchain"; then
+            echo "This workflow requires Xcode 27.x for the iOS 27 deployment target." >&2
+            exit 1
+          fi
           xcrun --sdk iphoneos --show-sdk-version
           plutil -lint \
             ControlCenterBuilder.xcodeproj/project.pbxproj \
