@@ -62,6 +62,24 @@ enum ActionRegistry {
         make(.formatJSON, "Format JSON", "Pretty-prints a valid JSON value.", .text, "curlybraces"),
         make(.minifyJSON, "Minify JSON", "Serializes valid JSON without formatting whitespace.", .text, "curlybraces"),
         make(.slugify, "Slugify Text", "Creates a lowercase URL-friendly slug.", .text, "character.cursor.ibeam"),
+        make(.extractEmails, "Extract Email Addresses", "Finds unique email addresses in the supplied text.", .text, "envelope", parameters: [
+            p("text", "Input Text", "Text or {{output}}", "{{output}}")
+        ]),
+        make(.extractURLs, "Extract URLs", "Finds web links in the supplied text.", .text, "link", parameters: [
+            p("text", "Input Text", "Text or {{output}}", "{{output}}")
+        ]),
+        make(.cleanTrackingParameters, "Clean Tracking Parameters", "Removes common marketing and click-tracking query parameters from a URL.", .text, "link.badge.minus", parameters: [
+            p("text", "URL", "URL or {{output}}", "{{output}}")
+        ]),
+        make(.addLineNumbers, "Add Line Numbers", "Prefixes each input line with its sequence number.", .text, "list.number", parameters: [
+            p("text", "Input Text", "Text or {{output}}", "{{output}}")
+        ]),
+        make(.markdownBullets, "Wrap as Bullet List", "Formats each line as a Markdown bullet.", .text, "list.bullet", parameters: [
+            p("text", "Input Text", "Text or {{output}}", "{{output}}")
+        ]),
+        make(.markdownQuote, "Wrap as Quote", "Formats each line as a Markdown block quote.", .text, "text.quote", parameters: [
+            p("text", "Input Text", "Text or {{output}}", "{{output}}")
+        ]),
 
         // Date and identifiers
         make(.copyCurrentDate, "Copy Current Date", "Copies today's date in ISO yyyy-MM-dd format.", .time, "calendar"),
@@ -117,6 +135,9 @@ enum ActionRegistry {
         make(.rollDice, "Roll Dice", "Rolls one or more standard six-sided dice.", .utilities, "die.face.5", parameters: [
             p("count", "Number of Dice (1–6)", "2", "1")
         ]),
+        make(.sha256Hash, "Compute SHA-256 Hash", "Creates a SHA-256 digest from UTF-8 input text.", .utilities, "number", parameters: [
+            p("text", "Input Text", "Text or {{output}}", "{{output}}")
+        ]),
         make(.triggerShortcutProfile, "Run Shortcut Profile", "Triggers a saved Apple Shortcuts profile through its notification automation bridge.", .automation, "command", support: .conditional, limitation: "Requires an existing Controls Shortcut Profile, notification permission, and its matching personal automation.", parameters: [
             p("profileID", "Shortcut Profile ID", "Profile UUID", ""),
             p("mode", "Mode (start or stop)", "start", "start")
@@ -164,7 +185,8 @@ enum ActionRegistry {
         let outputDrivenKinds: Set<ActionKind> = [
             .uppercase, .lowercase, .titleCase, .trimWhitespace, .removeLineBreaks,
             .sortLines, .removeDuplicateLines, .reverseLines, .wordCount, .characterCount,
-            .urlEncode, .urlDecode, .base64Encode, .base64Decode, .formatJSON, .minifyJSON, .slugify
+            .urlEncode, .urlDecode, .base64Encode, .base64Decode, .formatJSON, .minifyJSON, .slugify,
+            .extractEmails, .extractURLs, .cleanTrackingParameters, .addLineNumbers, .markdownBullets, .markdownQuote, .sha256Hash
         ]
         let finalParameters = parameters.isEmpty && outputDrivenKinds.contains(kind)
             ? [p("text", "Input Text", "Text or {{output}}", "{{output}}")]
