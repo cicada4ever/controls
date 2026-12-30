@@ -382,8 +382,8 @@ private extension ActionExecutor {
             let replacement = input.replacingOccurrences(of: needle, with: parameters["replace"] ?? "")
             return textResult(replacement, label: "Text replaced")
         case .urlEncode:
-            let safeQueryCharacters = CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+?#"))
-            guard let encoded = input.addingPercentEncoding(withAllowedCharacters: safeQueryCharacters) else {
+            let unreservedCharacters = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")
+            guard let encoded = input.addingPercentEncoding(withAllowedCharacters: unreservedCharacters) else {
                 return ActionExecutionResult(succeeded: false, summary: "Could not encode text", outputValue: nil)
             }
             return textResult(encoded, label: "URL-encoded text ready")
@@ -484,14 +484,17 @@ private extension ActionExecutor {
             guard let raw = parameters["date"] else {
                 return ActionExecutionResult(succeeded: false, summary: "Enter a date as yyyy-MM-dd", outputValue: nil)
             }
-            let parts = raw.split(separator: "-").compactMap { Int($0) }
-            let calendar = Calendar.current
+            let parts = raw.split(separator: "-", omittingEmptySubsequences: false)
             guard parts.count == 3,
-                  let target = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else {
+                  let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]) else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter a valid date as yyyy-MM-dd", outputValue: nil)
+            }
+            let calendar = Calendar.current
+            guard let target = calendar.date(from: DateComponents(year: year, month: month, day: day)) else {
                 return ActionExecutionResult(succeeded: false, summary: "Enter a valid date as yyyy-MM-dd", outputValue: nil)
             }
             let normalized = calendar.dateComponents([.year, .month, .day], from: target)
-            guard normalized.year == parts[0], normalized.month == parts[1], normalized.day == parts[2] else {
+            guard normalized.year == year, normalized.month == month, normalized.day == day else {
                 return ActionExecutionResult(succeeded: false, summary: "Enter a valid date as yyyy-MM-dd", outputValue: nil)
             }
             let start = calendar.startOfDay(for: .now)
