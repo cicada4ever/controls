@@ -93,13 +93,14 @@ enum ShortcutBridge {
         let actionWord = action == "stop" ? String(localized: "Stop") : String(localized: "Run")
         let shortcutLabel = profile.shortcutName.isEmpty ? profile.normalizedName : profile.shortcutName
         content.title = "\(String(localized: "Controls")) · \(profile.normalizedName)"
-        content.body = "\(profile.token) · \(actionWord) \(shortcutLabel)"
-        content.sound = .default
+        let triggerToken = action == "stop" ? "\(profile.token)-STOP" : "\(profile.token)-START"
+        content.body = "\(triggerToken) · \(actionWord) \(shortcutLabel)"
+        content.sound = nil
         content.interruptionLevel = .active
         content.categoryIdentifier = AppConstants.shortcutTriggerCategory
         content.threadIdentifier = AppConstants.appGroupIdentifier
         content.userInfo = [
-            "token": profile.token,
+            "token": triggerToken,
             "profileID": profile.id.uuidString,
             "action": action
         ]

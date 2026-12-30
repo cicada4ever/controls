@@ -39,10 +39,11 @@ struct ShortcutSetupGuideView: View {
                         step(
                             number: 3,
                             title: String(localized: "Add a Notification Automation"),
-                            detail: String(localized: "In Shortcuts → Automations → Create Personal Automation → Receive Notification → From: Controls. Set Body Contains to the token below, then choose your shortcut.")
+                            detail: String(localized: "In Shortcuts → Automations → Create Personal Automation → Receive Notification → From: Controls. Set Body Contains to the START token below, then choose your shortcut. Create a separate automation using the STOP token if you want a stop action.")
                         )
                         if let profile {
-                            tokenCard(profile.token)
+                            tokenCard("\(profile.token)-START", title: String(localized: "Start token"))
+                            tokenCard("\(profile.token)-STOP", title: String(localized: "Stop token"))
                         } else {
                             Text(String(localized: "Your profile's unique token appears here after you create a profile."))
                                 .font(.caption)
@@ -105,10 +106,10 @@ struct ShortcutSetupGuideView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func tokenCard(_ token: String) -> some View {
+    private func tokenCard(_ token: String, title: String) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(String(localized: "Notification Body Contains"))
+                Text(title)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(token)

@@ -19,7 +19,7 @@ Controls is a single-screen iOS app for configuring and managing Control Center 
 
 ## Liquid Glass
 
-Apple's HIG describes Liquid Glass as the functional layer for navigation and controls, and says not to apply it to the content layer. This screen therefore relies on the native navigation toolbar for system Liquid Glass and keeps list content simple. No custom glassEffect or GlassEffectContainer is forced onto list rows; those APIs are intended for meaningful custom glass shapes that need to blend or morph, not as decoration.
+Apple's HIG describes Liquid Glass as the functional layer for navigation and controls, and says not to apply it to the content layer. This screen therefore relies on the native navigation toolbar for system Liquid Glass and keeps list content simple. The symbol picker intentionally uses native GlassEffectContainer and glassEffect for its selectable symbol tiles. These are localized interactive controls, not a glass treatment applied to the content list.
 
 ## Shortcut execution boundary
 

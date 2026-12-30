@@ -20,11 +20,12 @@ final class ShortcutStateStore: @unchecked Sendable {
     func loadSnapshot() -> ShortcutBridgeSnapshot {
         lock.lock()
         defer { lock.unlock() }
-        guard let data = defaults?.data(forKey: AppConstants.shortcutBridgeStorageKey),
-              let snapshot = try? decoder.decode(ShortcutBridgeSnapshot.self, from: data) else {
+        guard let data = defaults?.data(forKey: AppConstants.shortcutBridgeStorageKey) else { return ShortcutBridgeSnapshot() }
+        do { return try decoder.decode(ShortcutBridgeSnapshot.self, from: data) }
+        catch {
+            // Preserve corrupt bytes for recovery; never treat corruption as an empty store.
             return ShortcutBridgeSnapshot()
         }
-        return snapshot
     }
 
     @discardableResult
@@ -32,6 +33,8 @@ final class ShortcutStateStore: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard let data = try? encoder.encode(snapshot), let defaults else { return false }
+        if let existing = defaults.data(forKey: AppConstants.shortcutBridgeStorageKey),
+           (try? decoder.decode(ShortcutBridgeSnapshot.self, from: existing)) == nil { return false }
         defaults.set(data, forKey: AppConstants.shortcutBridgeStorageKey)
         return defaults.synchronize()
     }

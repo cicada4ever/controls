@@ -61,7 +61,8 @@ struct SFSymbolPickerView: View {
                              in: .rect(cornerRadius: 16))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(symbol)
+        .accessibilityLabel(Text(symbol.replacingOccurrences(of: ".fill", with: "").replacingOccurrences(of: ".", with: " ")))
+        .accessibilityHint(isSelected ? String(localized: "Selected") : String(localized: "Double-tap to select this symbol."))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }
