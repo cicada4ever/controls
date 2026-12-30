@@ -8,6 +8,5 @@ struct ControlsBundle: WidgetBundle {
         CustomToggleControl()
         ShortcutButtonControl()
         ShortcutToggleControl()
-        ShortcutLauncherWidget()
     }
 }

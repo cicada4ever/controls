@@ -6,7 +6,6 @@ enum AppConstants {
     static let toggleControlKind = "com.cicada.Controls.T3DV5MD4YZ.control.toggle"
     static let shortcutButtonControlKind = "com.cicada.Controls.T3DV5MD4YZ.control.shortcut.button"
     static let shortcutToggleControlKind = "com.cicada.Controls.T3DV5MD4YZ.control.shortcut.toggle"
-    static let shortcutLauncherWidgetKind = "com.cicada.Controls.T3DV5MD4YZ.widget.shortcut.launcher"
     static let storeFilename = "ControlCenterBuilder.store"
 
     /// Key for the App Group UserDefaults suite holding the Shortcuts bridge state.

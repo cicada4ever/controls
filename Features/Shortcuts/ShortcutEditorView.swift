@@ -14,23 +14,8 @@ struct ShortcutEditorView: View {
     @State private var activeSymbolName: String = "checkmark.circle.fill"
     @State private var idleTint: ShortcutTint = .accent
     @State private var requiresAuthentication: Bool = false
-    @State private var sizeMode: ShortcutDisplaySize = .automatic
     @State private var activeSymbolPicker = false
     @State private var idleSymbolPicker = false
-
-    private var previewProfile: ShortcutProfile {
-        var profile = existing ?? ShortcutProfile(name: name)
-        profile.name = name
-        profile.shortcutName = shortcutName
-        profile.token = token
-        profile.symbolName = symbolName
-        profile.activeSymbolName = activeSymbolName
-        profile.idleTint = idleTint
-        profile.requiresAuthentication = requiresAuthentication
-        profile.sizeMode = sizeMode
-        return profile
-    }
-
     private var canSave: Bool {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -38,18 +23,10 @@ struct ShortcutEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    ShortcutControlPreview(profile: previewProfile, sizeMode: sizeMode)
-                        .frame(maxWidth: .infinity, minHeight: 220)
-                } header: {
-                    Text(String(localized: "Control Preview"))
-                } footer: {
-                    Text(String(localized: "The control adapts its symbol and status text to the live state at every Control Center tile size."))
-                }
 
                 Section(String(localized: "Identity")) {
                     TextField(String(localized: "Control Name"), text: $name)
-                    TextField(String(localized: "Apple Shortcut Name (optional)"), text: $shortcutName)
+                    TextField(String(localized: "Shortcut Name (for reference)"), text: $shortcutName)
                     LabeledContent(String(localized: "Trigger Token")) {
                         HStack(spacing: 6) {
                             Text(token)
@@ -102,17 +79,6 @@ struct ShortcutEditorView: View {
                     }
                 }
 
-                Section(String(localized: "Dynamic Size")) {
-                    Picker(String(localized: "Information Density"), selection: $sizeMode) {
-                        ForEach(ShortcutDisplaySize.allCases) { mode in
-                            Label(mode.displayName, systemImage: mode.symbolName).tag(mode)
-                        }
-                    }
-                    Text(sizeMode.explanation)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-
                 Section(String(localized: "Security")) {
                     Toggle(String(localized: "Confirm Before Running"), isOn: $requiresAuthentication)
                     Text(String(localized: "Asks for confirmation when the control is used from Control Center."))
@@ -150,12 +116,11 @@ struct ShortcutEditorView: View {
         activeSymbolName = existing.activeSymbolName
         idleTint = existing.idleTint
         requiresAuthentication = existing.requiresAuthentication
-        sizeMode = existing.sizeMode
     }
 
     private func save() {
         guard canSave else { return }
-        var profile = existing.flatMap { ShortcutStateStore.shared.profile(id: $0.id) } ?? previewProfile
+        var profile = existing.flatMap { ShortcutStateStore.shared.profile(id: $0.id) } ?? existing ?? ShortcutProfile(name: name)
         profile.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         profile.shortcutName = shortcutName.trimmingCharacters(in: .whitespacesAndNewlines)
         profile.token = token
@@ -163,7 +128,7 @@ struct ShortcutEditorView: View {
         profile.activeSymbolName = activeSymbolName
         profile.idleTint = idleTint
         profile.requiresAuthentication = requiresAuthentication
-        profile.sizeMode = sizeMode
+        profile.sizeMode = existing?.sizeMode ?? .automatic
         profile.updatedAt = .now
         onSave(profile)
         dismiss()

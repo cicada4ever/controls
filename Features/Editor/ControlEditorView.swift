@@ -33,12 +33,6 @@ struct ControlEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Preview") {
-                    previewTile
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .listRowBackground(Color.clear)
-                }
-
                 Section("Template") {
                     Picker("Type", selection: $template) {
                         ForEach(ControlTemplateKind.allCases) { kind in
@@ -58,8 +52,7 @@ struct ControlEditorView: View {
                             Image(systemName: symbolName)
                                 .symbolRenderingMode(.hierarchical)
                                 .foregroundStyle(tint.systemColor)
-                                .padding(6)
-                                .glassEffect(LiquidGlassMaterial.regular, in: .rect(cornerRadius: 10))
+                                .padding(6))
                         }
                     }
 
@@ -73,8 +66,7 @@ struct ControlEditorView: View {
                                 Image(systemName: offSymbolName)
                                     .symbolRenderingMode(.hierarchical)
                                     .foregroundStyle(.secondary)
-                                    .padding(6)
-                                    .glassEffect(LiquidGlassMaterial.regular, in: .rect(cornerRadius: 10))
+                                    .padding(6))
                             }
                         }
                         TextField("On Label", text: $onLabel)
@@ -111,7 +103,7 @@ struct ControlEditorView: View {
                     Button("Add Action", systemImage: "plus.circle") {
                         activeSheet = .addAction
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.borderless)
                 }
 
                 Section("Security") {
@@ -153,40 +145,6 @@ struct ControlEditorView: View {
                 Text(saveErrorMessage ?? "")
             }
         }
-    }
-
-    private var previewTile: some View {
-        GlassEffectContainer(spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: symbolName)
-                        .font(.title2.weight(.semibold))
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(tint.systemColor)
-                    Spacer()
-                    if template == .toggle {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(tint.systemColor)
-                    }
-                }
-                Spacer(minLength: 0)
-                Text(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Untitled Control" : name)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                Text(template == .toggle
-                     ? onLabel
-                     : (statusLabel.isEmpty ? template.displayName : statusLabel))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            .padding(14)
-            .frame(width: 168, height: 128, alignment: .topLeading)
-            .glassEffect(LiquidGlassMaterial.interactive, in: .rect(cornerRadius: 22))
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Control preview")
     }
 
     private func actionEditorRow(action: Binding<ConfiguredAction>) -> some View {

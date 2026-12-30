@@ -83,21 +83,6 @@ struct SelectShortcutControlIntent: ControlConfigurationIntent {
     var profile: ShortcutProfileEntity?
 }
 
-// MARK: - Home Screen widget configuration (iOS 27 direct Shortcut execution)
-
-struct ShortcutLauncherWidgetIntent: WidgetConfigurationIntent {
-    static let title: LocalizedStringResource = "Shortcut Launcher"
-    static let description = IntentDescription("Choose an Apple Shortcut or a dynamic Controls profile.")
-
-    /// Opaque system-provided reference. Apple creates this value in the widget
-    /// configuration UI; the app never reads a shortcut's actions or parameters.
-    @Parameter(title: "Apple Shortcut")
-    var shortcut: SystemShortcut?
-
-    @Parameter(title: "Controls Profile")
-    var profile: ShortcutProfileEntity?
-}
-
 // MARK: - Control Center actions
 
 /// Runs a shortcut profile from a Control Center button without opening any app.

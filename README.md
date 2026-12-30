@@ -1,47 +1,39 @@
-# Controls (iOS 27+)
+# Controls
 
-Native SwiftUI + WidgetKit + App Intents + SwiftData app for creating configurable Apple-native Control Center controls, with a genuine Liquid Glass redesign built only from official Apple frameworks, SF Symbols, system colors, and system materials.
+A focused iOS app for creating and managing Control Center controls that run Apple Shortcuts automations or small action sequences such as timers.
 
-## Product behavior
+## One screen
 
-- Four root destinations: **Controls**, **Shortcuts**, **Actions**, and **Settings**, using SwiftUI's iOS 27 tab API with a minimizing Liquid Glass tab bar and sidebar-adaptable layout on iPad.
-- The primary interactive layer uses Apple's real Liquid Glass APIs — `Glass`, `glassEffect(_:in:)`, `GlassEffectContainer`, `glassEffectID`, and the system `.glass` / `.glassProminent` button styles. Content cards use system materials; no custom blur, vibrancy, third-party package, or copied asset is used.
-- Saved custom buttons and toggles can be run in the app and added to Control Center. They execute Controls-owned App Intents with `openAppWhenRun = false`.
-- A short introduction appears on first launch and again when the app marketing version or build number changes.
+The app has a single controls list. The top-right plus menu creates a Shortcut Profile, an Action Sequence, or a quick preset. Search, edit, duplicate, delete, run, and setup help live alongside the saved controls. There are no Settings or Actions tabs and no Home Screen widgets.
 
-## Running Apple Shortcuts from Control Center
+## Apple Shortcuts in Control Center
 
-Apple documents `RunSystemShortcutIntent` for **widget buttons**. It does not provide an app-controlled way to enumerate a person's Shortcuts library or invoke an arbitrary shortcut from a Control Center control. Controls therefore implements both official paths that Apple exposes:
+Apple doesn't expose a public API for an app or Control Center control to enumerate a person's Shortcuts library or directly run an arbitrary personal shortcut. The app uses the supported Control Center path:
 
-### 1. Control Center Shortcut Button / Shortcut Toggle profiles
+1. Create a Shortcut Profile in Controls.
+2. In Shortcuts, create a personal automation that runs when Controls delivers a notification. Filter the notification body by that profile's token.
+3. Choose the personal shortcut to run in that automation.
+4. At the end of the automation, use Controls' Set Shortcut Control State App Shortcut to report completion or failure.
+5. Add Shortcut Button or Shortcut Toggle from Controls to Control Center and select the profile.
 
-Each profile has a stable trigger token stored in the shared App Group container. Tapping the Control Center control runs a Controls App Intent with `openAppWhenRun = false`; the intent marks the profile as running, posts a local notification containing the token, and reloads the controls.
+The Control Center App Intent posts the profile's token notification without opening Controls. The person's automation runs their shortcut and can report its state back through Controls' App Intents. This is an automation bridge, not direct execution of an arbitrary shortcut by the app.
 
-The person pairs the profile with their own Shortcuts personal automation:
+## Action sequences and presets
 
-1. Create the shortcut they want to run.
-2. In **Shortcuts → Automations**, create a personal automation for **When I receive a notification from Controls**.
-3. Set the notification **Body Contains** filter to the profile token shown in Controls.
-4. Run their shortcut.
-5. At the end of the shortcut, add Controls' **Set Shortcut Control State** action to report Completed, Needs Attention, Running, Ready, or a custom state with optional title/detail text.
+Action Sequences are Controls-owned App Intents that run from Control Center. The built-in actions include timers, media playback commands, notifications, network requests, text/file handling, and utilities. Quick presets include a 25-minute Focus Timer, a 5-minute Break Timer, Stop Timer, and Play/Pause Media.
 
-The callback updates the shared profile state and reloads the Control Center templates, so the tile's symbol, tint, status text, Action Button hint, and toggle state change live — without opening Controls or Shortcuts for the App Intent callback itself.
+Timers are app-owned countdowns with local notifications; they do not manipulate the private timers in Apple's Clock app. Timer notifications need notification permission.
 
-### 2. Home Screen Shortcut Launcher widget
+## Native platform implementation
 
-The iOS 27 `ShortcutLauncherWidget` lets a person choose an Apple Shortcut during widget configuration. Its button uses `RunSystemShortcutIntent(shortcut:)`, which Apple documents specifically for widget buttons, so the chosen shortcut runs directly from the widget. The same widget can also display a live Controls shortcut profile and trigger it through the bridge above.
+- App UI: SwiftUI NavigationStack, List, searchable, native sheets, menus, and system toolbar materials.
+- Control Center: WidgetKit ControlWidgetButton and ControlWidgetToggle, configured through App Intents and live value providers.
+- Data: SwiftData for action sequences; App Group storage for shortcut profile state shared with the Control Center extension.
+- No Home Screen widget target or custom-drawn glass surfaces.
+- Deployment target: iOS 27.0; Swift 6 strict concurrency.
 
-`SystemShortcut` remains opaque: Controls never reads a shortcut's internal actions, parameters, or implementation details.
+Liquid Glass is kept on the system-managed functional layer (such as the navigation toolbar). Content remains a straightforward native list rather than applying glass to every row or card, in line with Apple's HIG.
 
-## Dynamic state and size
+## Verification
 
-- **State:** Ready, Running, Completed, Needs Attention, and Custom. Each state drives the active symbol, tint, compact/expanded value text, momentary status, action hint, privacy redaction, and toggle on/off presentation. Running profiles automatically recover to Needs Attention after 15 minutes if no Shortcuts callback arrives.
-- **Size:** Control Center renders each control template at the tile sizes the person chooses in Apple's Control Gallery (small, medium, large). A profile's information-density setting (Automatic, Compact, Regular, Detailed) selects how much text stays legible at each size; the app's live preview uses real Liquid Glass to show the same presentations.
-
-## Project
-
-- Open `ControlCenterBuilder.xcodeproj` in Xcode 27, or regenerate it with XcodeGen from `project.yml`.
-- iOS deployment target: 27.0; Swift 6 language mode with strict concurrency; iPhone and iPad (`TARGETED_DEVICE_FAMILY = 1,2`).
-- The app and `ControlsExtension` share SwiftData and the Shortcuts bridge state through the configured App Group.
-- Only official Apple developer assets and resources are used: SwiftUI/WidgetKit/App Intents system components, SF Symbols, system colors, and Apple system materials.
-- Build, test, and workflow execution were intentionally skipped for this revision, per the project instruction not to run builds.
+Source and project-file checks were performed for this change. Xcode builds, tests, Simulator checks, VoiceOver checks, and real device automation testing were not run.

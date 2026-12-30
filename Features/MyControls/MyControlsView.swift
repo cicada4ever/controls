@@ -3,303 +3,328 @@ import SwiftUI
 
 struct MyControlsView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \ControlConfig.updatedAt, order: .reverse) private var controls: [ControlConfig]
 
     @Bindable var viewModel: ControlStoreViewModel
-    @State private var controlToDelete: ControlConfig?
-    @State private var activeSheet: ControlSheet?
-    @State private var kindFilter: ControlKindFilter = .all
-    @Namespace private var glassNamespace
+    @Bindable var shortcutViewModel: ShortcutBridgeViewModel
 
-    private enum ControlSheet: Identifiable {
-        case settings
-        case create
-        case edit(ControlConfig)
+    @State private var searchText = ""
+    @State private var activeSheet: ActiveSheet?
+    @State private var deleteTarget: DeleteTarget?
+
+    private enum ActiveSheet: Identifiable {
+        case actionEditor(ControlConfig?)
+        case shortcutEditor(ShortcutProfile?)
+        case setupGuide(ShortcutProfile?)
 
         var id: String {
             switch self {
-            case .settings: "settings"
-            case .create: "create"
-            case .edit(let control): "edit-\(control.id.uuidString)"
+            case .actionEditor(let control): "action-\(control?.id.uuidString ?? "new")"
+            case .shortcutEditor(let profile): "shortcut-\(profile?.id.uuidString ?? "new")"
+            case .setupGuide(let profile): "guide-\(profile?.id.uuidString ?? "all")"
             }
         }
     }
 
-    private enum ControlKindFilter: String, CaseIterable, Identifiable {
-        case all
-        case buttons
-        case toggles
-
-        var id: String { rawValue }
-
-        var displayName: String {
-            switch self {
-            case .all: String(localized: "All")
-            case .buttons: String(localized: "Buttons")
-            case .toggles: String(localized: "Toggles")
-            }
-        }
+    private enum DeleteTarget {
+        case action(ControlConfig)
+        case shortcut(ShortcutProfile)
     }
 
-    private var filtered: [ControlConfig] {
-        viewModel.filteredControls(controls).filter { control in
-            switch kindFilter {
-            case .all: true
-            case .buttons: control.template == .button
-            case .toggles: control.template == .toggle
-            }
-        }
-    }
-
-    private var pinnedControls: [ControlConfig] {
-        Array(controls.prefix(4))
+    private var visibleControls: [ControlConfig] {
+        viewModel.filteredControls(controls)
     }
 
     var body: some View {
         NavigationStack {
-            Group {
-                if controls.isEmpty {
-                    emptyState
-                } else {
-                    controlsContent
+            List {
+                if !shortcutViewModel.notificationsEnabled {
+                    notificationPermissionSection
+                }
+
+                if !shortcutViewModel.profiles.isEmpty {
+                    Section("Apple Shortcuts") {
+                        ForEach(shortcutViewModel.profiles) { profile in
+                            shortcutRow(profile)
+                        }
+                    }
+                }
+
+                if !visibleControls.isEmpty {
+                    Section("Actions & Timers") {
+                        ForEach(visibleControls) { control in
+                            actionRow(control)
+                        }
+                    }
+                }
+
+                if shortcutViewModel.profiles.isEmpty && visibleControls.isEmpty {
+                    if searchText.isEmpty {
+                        emptyState
+                    } else {
+                        ContentUnavailableView.search(text: searchText)
+                            .listRowSeparator(.hidden)
+                    }
                 }
             }
-            .navigationTitle(String(localized: "Controls"))
+            .listStyle(.insetGrouped)
+            .navigationTitle("Controls")
+            .searchable(text: $searchText, prompt: "Search")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        activeSheet = .settings
+                        activeSheet = .setupGuide(nil)
                     } label: {
-                        Image(systemName: "gearshape")
+                        Image(systemName: "questionmark.circle")
                     }
-                    .accessibilityLabel(String(localized: "Settings"))
+                    .accessibilityLabel("Shortcuts setup guide")
                 }
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        activeSheet = .create
+                    Menu {
+                        Section("Create") {
+                            Button("Shortcut Profile", systemImage: "command") {
+                                activeSheet = .shortcutEditor(nil)
+                            }
+                            Button("Action Sequence", systemImage: "bolt") {
+                                activeSheet = .actionEditor(nil)
+                            }
+                        }
+
+                        Section("Quick Presets") {
+                            Button("25-Minute Focus Timer", systemImage: "timer") {
+                                addTimerPreset(name: "Focus Timer", minutes: 25)
+                            }
+                            Button("5-Minute Break Timer", systemImage: "timer") {
+                                addTimerPreset(name: "Break Timer", minutes: 5)
+                            }
+                            Button("Stop Timer", systemImage: "stop.circle") {
+                                addPreset(name: "Stop Timer", symbol: "stop.circle.fill", action: ConfiguredAction(kind: .stopTimer))
+                            }
+                            Button("Play / Pause Media", systemImage: "playpause.fill") {
+                                addPreset(name: "Play / Pause", symbol: "playpause.fill", action: ConfiguredAction(kind: .mediaPlayPause))
+                            }
+                        }
                     } label: {
                         Image(systemName: "plus")
                     }
-                    .accessibilityLabel(String(localized: "Create Control"))
+                    .accessibilityLabel("Create control or preset")
                 }
             }
             .sheet(item: $activeSheet) { sheet in
                 switch sheet {
-                case .settings:
-                    SettingsView(viewModel: viewModel, shortcutViewModel: nil)
-                case .create:
-                    ControlEditorView(existingControl: nil) {
-                        viewModel.reloadControlCenter()
-                    }
-                case .edit(let control):
+                case .actionEditor(let control):
                     ControlEditorView(existingControl: control) {
                         viewModel.reloadControlCenter()
                     }
+                case .shortcutEditor(let profile):
+                    ShortcutEditorView(existing: profile) { savedProfile in
+                        shortcutViewModel.save(savedProfile)
+                    }
+                case .setupGuide(let profile):
+                    ShortcutSetupGuideView(profile: profile)
                 }
             }
             .confirmationDialog(
-                String(localized: "Delete Control?"),
+                deleteDialogTitle,
                 isPresented: Binding(
-                    get: { controlToDelete != nil },
-                    set: { if !$0 { controlToDelete = nil } }
+                    get: { deleteTarget != nil },
+                    set: { if !$0 { deleteTarget = nil } }
                 ),
                 titleVisibility: .visible
             ) {
-                if let target = controlToDelete {
-                    Button(String(localized: "Delete"), role: .destructive) {
-                        viewModel.delete(target, in: modelContext)
-                        controlToDelete = nil
+                switch deleteTarget {
+                case .some(.action(let control)):
+                    Button("Delete", role: .destructive) {
+                        viewModel.delete(control, in: modelContext)
+                        deleteTarget = nil
                     }
+                case .some(.shortcut(let profile)):
+                    Button("Delete", role: .destructive) {
+                        shortcutViewModel.delete(profile)
+                        deleteTarget = nil
+                    }
+                case .none:
+                    EmptyView()
                 }
-                Button(String(localized: "Cancel"), role: .cancel) { controlToDelete = nil }
+                Button("Cancel", role: .cancel) { deleteTarget = nil }
             } message: {
-                Text(String(localized: "Any Control Center instance pointing to this control will need to be reconfigured."))
+                Text("This removes the saved item. Existing Control Center tiles may need to be configured again.")
             }
+            .alert(
+                "Couldn’t Complete Action",
+                isPresented: Binding(
+                    get: { viewModel.errorMessage != nil || shortcutViewModel.errorMessage != nil },
+                    set: { isPresented in
+                        if !isPresented {
+                            viewModel.errorMessage = nil
+                            shortcutViewModel.errorMessage = nil
+                        }
+                    }
+                )
+            ) {
+                Button("OK", role: .cancel) {
+                    viewModel.errorMessage = nil
+                    shortcutViewModel.errorMessage = nil
+                }
+            } message: {
+                Text(viewModel.errorMessage ?? shortcutViewModel.errorMessage ?? "")
+            }
+            .task {
+                await shortcutViewModel.startMonitoring()
+            }
+            .onChange(of: searchText) { _, value in
+                shortcutViewModel.searchText = value
+                viewModel.searchText = value
+            }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                shortcutViewModel.refresh()
+                Task { await shortcutViewModel.refreshNotificationStatus() }
+            }
+        }
+    }
+
+    private var deleteDialogTitle: String {
+        switch deleteTarget {
+        case .some(.action): "Delete Action?"
+        case .some(.shortcut): "Delete Shortcut Profile?"
+        case .none: "Delete?"
+        }
+    }
+
+    private var notificationPermissionSection: some View {
+        Section {
+            HStack(spacing: 12) {
+                Label("Notifications", systemImage: "bell.badge")
+                Spacer()
+                Button("Allow") {
+                    Task { await shortcutViewModel.requestNotificationPermission() }
+                }
+                .buttonStyle(.bordered)
+            }
+        } footer: {
+            Text("Notifications are required for shortcut automations and timer alerts.")
         }
     }
 
     private var emptyState: some View {
         ContentUnavailableView {
-            Label(String(localized: "Your controls"), systemImage: "switch.2")
+            Label("No Controls Yet", systemImage: "command")
         } description: {
-            Text(String(localized: "Create a button or toggle, run it here, and add it to Control Center. You can also connect Apple Shortcuts on the Shortcuts tab."))
+            Text("Add a shortcut profile, create an action sequence, or start with a timer preset.")
         } actions: {
-            Button(String(localized: "Create Control")) { activeSheet = .create }
-                .buttonStyle(.glassProminent)
+            Button("Create Shortcut Profile") {
+                activeSheet = .shortcutEditor(nil)
+            }
+            .buttonStyle(.borderedProminent)
         }
+        .listRowSeparator(.hidden)
     }
 
-    private var controlsContent: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                pinnedStrip
-
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text(String(localized: "All Controls"))
-                            .font(.headline)
-                        Spacer()
-                        Picker(String(localized: "Filter"), selection: $kindFilter) {
-                            ForEach(ControlKindFilter.allCases) { filter in
-                                Text(filter.displayName).tag(filter)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
-                        .frame(maxWidth: 250)
-                    }
-
-                    if horizontalSizeClass == .regular {
-                        LazyVGrid(
-                            columns: [GridItem(.adaptive(minimum: 300), spacing: 12)],
-                            spacing: 12
-                        ) {
-                            ForEach(filtered) { control in
-                                controlRow(control)
-                            }
-                        }
-                    } else {
-                        LazyVStack(spacing: 10) {
-                            ForEach(filtered) { control in
-                                controlRow(control)
-                            }
-                        }
-                    }
-
-                    if filtered.isEmpty && !viewModel.searchText.isEmpty {
-                        ContentUnavailableView.search(text: viewModel.searchText)
-                    }
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
-            .frame(maxWidth: 900)
-            .frame(maxWidth: .infinity)
-        }
-        .searchable(text: $viewModel.searchText, prompt: String(localized: "Find a control"))
-    }
-
-    /// Primary interactive layer: real Liquid Glass tiles that blend and morph
-    /// inside a single GlassEffectContainer.
-    private var pinnedStrip: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(String(localized: "Pinned"))
-                .font(.headline)
-            ScrollView(.horizontal, showsIndicators: false) {
-                GlassEffectContainer(spacing: 12) {
-                    HStack(spacing: 14) {
-                        ForEach(pinnedControls) { control in
-                            pinnedTile(control)
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-            }
-            .scrollClipDisabled()
-        }
-    }
-
-    private func pinnedTile(_ control: ControlConfig) -> some View {
-        let icon = activeSymbol(for: control)
-        let isRunning = viewModel.isRunning(control)
-        return Button {
-            Task { await viewModel.runNow(control, in: modelContext) }
-        } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: icon)
-                        .font(.title2.weight(.semibold))
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(control.tint.systemColor)
-                    Spacer()
-                    if isRunning {
-                        ProgressView()
-                            .controlSize(.small)
-                    } else if control.template == .toggle {
-                        Image(systemName: control.isOn ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(control.isOn ? control.tint.systemColor : .secondary)
-                    }
-                }
-                Spacer(minLength: 0)
-                Text(control.name)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                Text(control.template == .toggle
-                     ? (control.isOn ? control.onLabel : control.offLabel)
-                     : (control.statusLabel.isEmpty ? control.template.displayName : control.statusLabel))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            .padding(14)
-            .frame(width: 152, height: 128, alignment: .topLeading)
-        }
-        .buttonStyle(.plain)
-        .glassEffect(LiquidGlassMaterial.interactive, in: .rect(cornerRadius: 22))
-        .glassEffectID(control.id, in: glassNamespace)
-        .disabled(isRunning)
-        .contextMenu {
-            Button(String(localized: "Edit"), systemImage: "pencil") { activeSheet = .edit(control) }
-            Button(String(localized: "Duplicate"), systemImage: "plus.square.on.square") {
-                viewModel.duplicate(control, in: modelContext)
-            }
-            Button(String(localized: "Delete"), systemImage: "trash", role: .destructive) {
-                controlToDelete = control
-            }
-        }
-        .accessibilityLabel("\(String(localized: "Run")) \(control.name)")
-    }
-
-    private func activeSymbol(for control: ControlConfig) -> String {
-        control.template == .toggle
-            ? (control.isOn ? control.symbolName : control.offSymbolName)
-            : control.symbolName
-    }
-
-    private func controlRow(_ control: ControlConfig) -> some View {
-        let icon = activeSymbol(for: control)
-        let isRunning = viewModel.isRunning(control)
-
-        return HStack(spacing: 12) {
+    private func shortcutRow(_ profile: ShortcutProfile) -> some View {
+        HStack(spacing: 12) {
             Button {
-                activeSheet = .edit(control)
+                activeSheet = .shortcutEditor(profile)
             } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: icon)
+                    Image(systemName: profile.activeSymbol)
                         .font(.title3)
                         .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(control.tint.systemColor)
-                        .frame(width: 44, height: 44)
-                        .background(control.tint.systemColor.opacity(0.14), in: Circle())
-                        .accessibilityHidden(true)
+                        .foregroundStyle(profile.activeTint.systemColor)
+                        .symbolEffect(.replace, value: profile.state)
+                        .frame(width: 30)
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(control.name)
-                            .font(.headline)
+                        Text(profile.normalizedName)
                             .foregroundStyle(.primary)
-                        Text(control.template.displayName)
-                            .font(.subheadline)
+                        Text(profile.stateTitle.isEmpty ? profile.state.displayName : profile.stateTitle)
+                            .font(.caption)
                             .foregroundStyle(.secondary)
-                        if isRunning {
-                            Label(String(localized: "Running"), systemImage: "arrow.triangle.2.circlepath")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        } else if !control.lastStatusMessage.isEmpty {
-                            Text(control.lastStatusMessage)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        }
+                            .lineLimit(1)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(String(localized: "Opens this control's settings"))
+            .accessibilityHint("Edit shortcut profile")
+
+            Button {
+                Task {
+                    if profile.state == .running {
+                        await shortcutViewModel.stop(profile)
+                    } else {
+                        await shortcutViewModel.run(profile)
+                    }
+                }
+            } label: {
+                Image(systemName: profile.state == .running ? "stop.fill" : "play.fill")
+                    .font(.body.weight(.semibold))
+                    .frame(minWidth: 36, minHeight: 36)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(profile.state == .running ? "Stop \(profile.normalizedName)" : "Run \(profile.normalizedName)")
+
+            Menu {
+                Button("Edit", systemImage: "pencil") {
+                    activeSheet = .shortcutEditor(profile)
+                }
+                Button("Setup Guide", systemImage: "questionmark.circle") {
+                    activeSheet = .setupGuide(profile)
+                }
+                Button("Duplicate", systemImage: "plus.square.on.square") {
+                    shortcutViewModel.duplicate(profile)
+                }
+                Button("Reset State", systemImage: "arrow.counterclockwise") {
+                    shortcutViewModel.resetState(profile)
+                }
+                Button("Delete", systemImage: "trash", role: .destructive) {
+                    deleteTarget = .shortcut(profile)
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .frame(width: 32, height: 36)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("More options for \(profile.normalizedName)")
+        }
+        .padding(.vertical, 3)
+    }
+
+    private func actionRow(_ control: ControlConfig) -> some View {
+        let isRunning = viewModel.isRunning(control)
+        let symbol = control.template == .toggle
+            ? (control.isOn ? control.symbolName : control.offSymbolName)
+            : control.symbolName
+
+        return HStack(spacing: 12) {
+            Button {
+                activeSheet = .actionEditor(control)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: symbol)
+                        .font(.title3)
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(control.tint.systemColor)
+                        .frame(width: 30)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(control.name)
+                            .foregroundStyle(.primary)
+                        Text(isRunning ? "Running" : (control.lastStatusMessage.isEmpty ? control.template.displayName : control.lastStatusMessage))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Edit action sequence")
 
             Button {
                 Task { await viewModel.runNow(control, in: modelContext) }
@@ -308,39 +333,64 @@ struct MyControlsView: View {
                     if isRunning {
                         ProgressView()
                     } else {
-                        Image(systemName: control.template == .toggle
-                            ? (control.isOn ? "checkmark.circle.fill" : "circle")
-                            : "play.fill")
+                        Image(systemName: control.template == .toggle ? "switch.2" : "play.fill")
                             .font(.body.weight(.semibold))
                     }
                 }
-                .frame(width: 44, height: 44)
+                .frame(minWidth: 36, minHeight: 36)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.borderless)
             .disabled(isRunning)
-            .accessibilityLabel(isRunning
-                ? "\(String(localized: "Running")) \(control.name)"
-                : "\(String(localized: "Run")) \(control.name)")
-        }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 12)
-        .background(.regularMaterial, in: .rect(cornerRadius: 18, style: .continuous))
-        .contextMenu {
-            Button(String(localized: "Edit"), systemImage: "pencil") { activeSheet = .edit(control) }
-            Button(String(localized: "Duplicate"), systemImage: "plus.square.on.square") {
-                viewModel.duplicate(control, in: modelContext)
+            .accessibilityLabel(isRunning ? "Running \(control.name)" : "Run \(control.name)")
+
+            Menu {
+                Button("Edit", systemImage: "pencil") {
+                    activeSheet = .actionEditor(control)
+                }
+                Button("Duplicate", systemImage: "plus.square.on.square") {
+                    viewModel.duplicate(control, in: modelContext)
+                }
+                Button("Delete", systemImage: "trash", role: .destructive) {
+                    deleteTarget = .action(control)
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .frame(width: 32, height: 36)
+                    .contentShape(Rectangle())
             }
-            Button(String(localized: "Delete"), systemImage: "trash", role: .destructive) {
-                controlToDelete = control
-            }
+            .accessibilityLabel("More options for \(control.name)")
         }
+        .padding(.vertical, 3)
+    }
+
+    private func addTimerPreset(name: String, minutes: Int) {
+        let action = ConfiguredAction(
+            kind: .startTimer,
+            parameters: ["minutes": String(minutes), "label": name]
+        )
+        addPreset(name: name, symbol: "timer", action: action)
+    }
+
+    private func addPreset(name: String, symbol: String, action: ConfiguredAction) {
+        let control = ControlConfig(
+            name: name,
+            template: .button,
+            symbolName: symbol,
+            statusLabel: action.kind == .startTimer ? "Start timer" : action.kind == .stopTimer ? "Stop timer" : "Run action",
+            actions: [action]
+        )
+        modelContext.insert(control)
+        viewModel.saveAndReload(modelContext)
     }
 }
 
-#Preview("Populated") {
+#Preview("Controls") {
     if let container = try? SwiftDataStore.makePreviewContainer() {
-        MyControlsView(viewModel: ControlStoreViewModel())
-            .modelContainer(container)
+        MyControlsView(
+            viewModel: ControlStoreViewModel(),
+            shortcutViewModel: ShortcutBridgeViewModel()
+        )
+        .modelContainer(container)
     }
 }

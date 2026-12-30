@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Step-by-step setup using only Apple's public Shortcuts, Control Center,
-/// WidgetKit, and App Intents surfaces.
+/// WidgetKit ControlWidget and App Intents surfaces.
 struct ShortcutSetupGuideView: View {
     @Environment(\.dismiss) private var dismiss
     let profile: ShortcutProfile?
@@ -62,16 +62,10 @@ struct ShortcutSetupGuideView: View {
                         detail: String(localized: "Open Control Center, tap +, choose Add a Control, then select 'Shortcut Button' or 'Shortcut Toggle' from Controls and pick your profile. Control Center lets you resize the tile to small, medium, or large.")
                     )
 
-                    step(
-                        number: 6,
-                        title: String(localized: "Optional: Direct Home Screen Launcher"),
-                        detail: String(localized: "Touch and hold the Shortcut Launcher widget, choose Edit Widget, and pick an Apple Shortcut. iOS 27 runs the chosen shortcut directly from that widget button without opening any app.")
-                    )
-
                     VStack(alignment: .leading, spacing: 6) {
                         Label(String(localized: "Apple API Boundary"), systemImage: "info.circle")
                             .font(.headline)
-                        Text(String(localized: "Apple documents RunSystemShortcutIntent for widget buttons only. Control Center controls therefore use the notification-automation bridge above. Controls never reads a shortcut's internal actions or parameters."))
+                        Text(String(localized: "Apple does not expose a public API for an app or Control Center control to enumerate and run arbitrary personal shortcuts. Control Center profiles therefore use the notification-automation bridge above. Controls never reads a shortcut's internal actions or parameters."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -98,7 +92,7 @@ struct ShortcutSetupGuideView: View {
                 .font(.headline.monospacedDigit())
                 .foregroundStyle(.primary)
                 .frame(width: 32, height: 32)
-                .glassEffect(LiquidGlassMaterial.regular, in: .circle)
+                .background(.quaternary, in: Circle())
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.headline)
@@ -127,7 +121,7 @@ struct ShortcutSetupGuideView: View {
             } label: {
                 Label(String(localized: "Copy"), systemImage: "doc.on.clipboard")
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.borderless)
         }
         .padding(12)
         .background(.regularMaterial, in: .rect(cornerRadius: 14, style: .continuous))

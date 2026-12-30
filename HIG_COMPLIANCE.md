@@ -1,44 +1,36 @@
-# HIG Compliance — Liquid Glass redesign
+# Interface and HIG Review
 
 Date: 2026-12-30
 
-| Screen / element | HIG topic | System component | Design decision | Verification |
-|---|---|---|---|---|
-| Root navigation | Tab bars, navigation | SwiftUI `Tab`, `TabView(selection:)`, `tabBarMinimizeBehavior`, `sidebarAdaptable` | Floating Liquid Glass tab bar that minimizes on scroll and adapts to a sidebar on iPad; no custom tab bar drawing | Apple SwiftUI tab documentation checked; not built or visually inspected (◐) |
-| Controls screen | Toolbars, lists, layout, buttons | `NavigationStack`, toolbar, `searchable`, `GlassEffectContainer`, `glassEffect`, `.buttonStyle(.glass)` | Pinned controls are the primary interactive glass layer and morph inside one container; content rows use system material; separate edit and run actions keep 44pt hit regions | Source/API reviewed; not visually or accessibility-tested (◐) |
-| Shortcuts screen | Lists, buttons, status | `ScrollView`, `ContentUnavailableView`, `glassEffect`, `.glassProminent` | Live profile preview shows compact/regular/detailed density with real Liquid Glass; profiles expose state, token, run/stop, edit, setup guide, reset, duplicate, and delete | Source/API reviewed; not built or run against a Shortcuts automation (◐) |
-| Control Center controls | Controls, refinements, privacy | `ControlWidgetButton`, `ControlWidgetToggle`, `controlWidgetStatus`, `controlWidgetActionHint`, template `tint`, template `privacySensitive` | Value providers read App Group state; templates adapt symbol/tint/status to live state at the tile sizes Control Center renders; authentication-required profiles redact state | Apple WidgetKit refinement documentation checked; not device-verified (◐) |
-| Shortcut Launcher widget | Widgets, buttons | `RunSystemShortcutIntent`, `SystemShortcut.displayRepresentation` | Direct chosen-shortcut execution is used only in a widget `Button`, exactly as Apple documents; profile mode shows live bridge state | Apple App Intents documentation checked; not device-verified (◐) |
-| Control editor | Forms, pickers, sheets | `Form`, `Picker`, `Toggle`, glass symbol chips, live glass preview | Name and at least one action are required; tint and symbols update a Liquid Glass preview; persistence failure restores the original snapshot and keeps the editor open | Source-reviewed; not built or UI-tested (◐) |
-| Action library | Lists, search | `searchable`, system materials, glass icon chips | Informational cards group actions by category and surface background support and limitations without implying unsupported execution | Source-reviewed; not visually inspected (◐) |
-| Settings | Settings, sheets | `NavigationStack`, `Form`, `ShareLink`, glass buttons | Shows version, Control Center reload, Shortcuts bridge counts, setup guide, notification permission, and saved files | Source-reviewed; not visually inspected (◐) |
-| Introduction | Onboarding, typography | `ScrollView`, `GlassEffectContainer`, `glassEffectTransition(.materialize)`, prominent glass CTA in `safeAreaInset` | Appears on first launch and version/build changes; fixed CTA stays reachable while content scrolls | Source-reviewed; Dynamic Type, landscape, and Reduce Transparency not run in Simulator (◐) |
+## Product scope
 
-## Liquid Glass approach
+Controls is a single-screen iOS app for configuring and managing Control Center controls. The app does not add Home Screen widgets, Settings tabs, or a separate Actions tab.
 
-- Standard SwiftUI components that the system renders in Liquid Glass are used directly (tab bar, toolbars, lists/forms, sheets, search fields).
-- Custom interactive surfaces use Apple's `Glass` material through `glassEffect(_:in:)`, grouped in `GlassEffectContainer` with `glassEffectID` and `glassEffectTransition` where shapes morph.
-- Buttons that represent primary actions use the system `.glass` and `.glassProminent` button styles.
-- Informational cards use system materials rather than glass, following Apple's guidance to reserve Liquid Glass for the interactive layer. No fake glass, custom blur, or third-party material is drawn.
-- System materials adapt to Reduce Transparency and accessibility settings provided by iOS.
+## Interface decisions
 
-## Platform boundary
+| Area | Native implementation | Design decision | Verification |
+|---|---|---|---|
+| Main screen | SwiftUI NavigationStack, List, Section, searchable, Menu | One searchable list for Shortcut Profiles and Action Sequences. Native list separators and system typography; no cards or custom backgrounds. | Source reviewed; not rendered in Simulator. |
+| Main actions | SwiftUI toolbar buttons, system menus, native sheets, confirmation dialog | Help on the leading side; create and presets in one trailing plus menu. Edit screens remain task-specific sheets. | Source reviewed; no accessibility audit. |
+| Shortcut profiles | SwiftUI List rows + App Intents | Show the profile name and current state, with run/stop, edit and secondary actions. | Source reviewed; automation not run on device. |
+| Action sequences | SwiftUI List rows + WidgetKit Control Widgets | Retain custom action sequences and timer presets without another destination. | Source reviewed; not built. |
+| Control Center | ControlWidgetButton, ControlWidgetToggle, AppIntentControlConfiguration, AppIntentControlValueProvider | Configurable system controls execute App Intents, load shared state, and refresh via ControlCenter APIs. | API/source reviewed; not device verified. |
+| Content styling | SF Symbols, system typography, default list backgrounds and separators | No faux-glass cards, gradients, or custom material stack. Native toolbars adopt the system Liquid Glass appearance. | Static review only. |
 
-Apple's `RunSystemShortcutIntent` documentation says to use it only to initialize a `Button` in a widget. It does not provide an API for an app to enumerate or directly execute arbitrary user-created Shortcuts from Control Center, and there is no app-controlled API to force a specific Control Center tile size — people resize controls in Control Center. Controls therefore:
+## Liquid Glass
 
-- runs a person-chosen Apple Shortcut directly from the Home Screen widget button using official `RunSystemShortcutIntent`;
-- runs Control Center profiles through an official App Intent → token notification → the person's own Shortcuts notification automation → Controls' `Set Shortcut Control State` callback, with `openAppWhenRun = false` throughout;
-- adapts each profile's symbol, tint, and value text to live state and to the density the person selects, while Control Center supplies the actual small/medium/large tile size.
+Apple's HIG describes Liquid Glass as the functional layer for navigation and controls, and says not to apply it to the content layer. This screen therefore relies on the native navigation toolbar for system Liquid Glass and keeps list content simple. No custom glassEffect or GlassEffectContainer is forced onto list rows; those APIs are intended for meaningful custom glass shapes that need to blend or morph, not as decoration.
 
-Controls never reads a shortcut's internal actions or parameters.
+## Shortcut execution boundary
 
-## Verification
+Apple documents RunSystemShortcutIntent as effective only when triggered by a button placed in a widget. Since this app is Control Center-only, that API and its Home Screen widget have been removed. There is no public app API to enumerate or directly run arbitrary personal shortcuts from a Control Center control. Shortcut Profiles use a notification-triggered personal automation and a Controls App Intent callback to update live state.
 
-- Source/API review against Apple Developer Documentation: completed for Liquid Glass, tabs, `glassEffect` shapes, ControlWidget templates/refinements, and `RunSystemShortcutIntent`/`SystemShortcut`.
-- Build/test/workflow execution: intentionally not run, per the project instruction not to run builds.
-- Simulator/device visual inspection, landscape and Dynamic Type review, VoiceOver audit, locked-state Control Center behavior, and a real Shortcuts automation round trip: not performed.
+## Control Center-only scope
 
-## Rule counts
+The extension bundle registers only Control Center controls. The Home Screen Shortcut Launcher widget has been removed from the bundle, source tree, Xcode project, and App Intent configuration.
 
-- Fully verified visual/HIG patterns: 0
-- Source/API-reviewed but not visually or device-verified: 9
+## Verification status
+
+- Reviewed SwiftUI and WidgetKit source against Apple's developer documentation and HIG.
+- Checked Xcode project references for deleted Home Screen widget and removed screens.
+- No Xcode build, unit tests, Simulator, device, accessibility, or live Shortcuts automation test was run.

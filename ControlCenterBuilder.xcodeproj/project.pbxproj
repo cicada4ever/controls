@@ -22,8 +22,6 @@
 		C0EB283EA05757BEA1AB07A0 /* MyControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 276F0E10EA9E5171BA996199; };
 		78D22FD050AA5D89971F2FF0 /* SFSymbolPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44FC15DD16ED59759293EC9B; };
 		B559D9AE52C75C91B31D14B6 /* ControlEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35160EB4DEE65E8DBB4BAAE6; };
-		66BE82B0D64A5718B1115397 /* ActionLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF023B2571B35BC6A1A37CD8; };
-		A2D828292C135FBF9801DAC2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1906A6DB17550A380B4FE26; };
 		380FB3A2D71E52D1A6E5CD2D /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = E23930B5CB3C567FBEA8E4BE; };
 		AF90E78407BD5679A7A9D7C8 /* ControlModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 780CF87834B8587A8FC8CC07; };
 		4EA966B9A47F53FA85A18FED /* ActionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27CA562EAB8453318B35F40F; };
@@ -44,16 +42,12 @@
 		30D7C438DEF25BCFBB89EDA3 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 1B27DDBFE7EE5410AA5C1215; };
 		532AB7F00FB159F0BB782FEC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C1A60A48E3AD51E087E6B202; };
 		5C57267F30065CFA97AE0684 /* ControlsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EF7F831A84945A1282692552; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		A7C4B81E6D2F4A90B5E371C2 /* IntroductionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4F9A6C27B1E4380A5D92F61; };
 		0E44054691302B64AFA277EE /* ControlsAppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAFA5982746E8BC51D01DE9E; };
 		87EFC3AD84CBAEC7B65C72E5 /* ShortcutBridgeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8F28E81E77256BE5136FACE; };
-		356D7751FF0CD7B61E163E8D /* ShortcutControlPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2F960CF2C2C8EFB52C4A1D; };
 		05951E3E7571DBAF597F28AD /* ShortcutEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8F4D7E4FBC62051521A814; };
 		FE6B3B88B63CA39243DDCEB0 /* ShortcutSetupGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D15C40B901CD2687849A0A; };
-		9ED9753466CC58DC1585CB69 /* ShortcutsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D0E1481C1CAF43AF5145755; };
 		596D130EEDDA95EE6B559DCF /* ShortcutButtonControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3347C21559BFF9D9FB0AD07; };
 		2C1D45232063DCF57E087D6B /* ShortcutToggleControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = E147B64C300BF1B708961A83; };
-		B94AEA67AEB4AD0323B2B96C /* ShortcutLauncherWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC561E46F7011BF6BCCB2286; };
 		7621D7264088E535FA269395 /* ControlPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC914383BC7988544104627; };
 		2D863277AECDDAC631F88189 /* ControlPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC914383BC7988544104627; };
 		B0790665D975A73BD6780087 /* ShortcutModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6192B3A95605EE6CC0938B36; };
@@ -109,11 +103,9 @@
 		29CC9130DC595AF4A1ED7DE1 /* CustomButtonControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ControlsExtension/CustomButtonControl.swift"; sourceTree = "<group>"; };
 		D039A7BFA19F584296B2FD35 /* CustomToggleControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ControlsExtension/CustomToggleControl.swift"; sourceTree = "<group>"; };
 		6D1C65CDB8355FF2B5D933D6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "ControlsExtension/Info.plist"; sourceTree = "<group>"; };
-		CF023B2571B35BC6A1A37CD8 /* ActionLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/ActionLibrary/ActionLibraryView.swift"; sourceTree = "<group>"; };
 		35160EB4DEE65E8DBB4BAAE6 /* ControlEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Editor/ControlEditorView.swift"; sourceTree = "<group>"; };
 		44FC15DD16ED59759293EC9B /* SFSymbolPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Editor/SFSymbolPickerView.swift"; sourceTree = "<group>"; };
 		276F0E10EA9E5171BA996199 /* MyControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/MyControls/MyControlsView.swift"; sourceTree = "<group>"; };
-		B1906A6DB17550A380B4FE26 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Settings/SettingsView.swift"; sourceTree = "<group>"; };
 		A868357119CD5896894EA572 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Resources/Assets.xcassets"; sourceTree = "<group>"; };
 		1B27DDBFE7EE5410AA5C1215 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Resources/Localizable.xcstrings"; sourceTree = "<group>"; };
 		C1A60A48E3AD51E087E6B202 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "Resources/PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
@@ -131,16 +123,12 @@
 		5707D56463995FBE8A502F0E /* ControlCenterBuilder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ControlCenterBuilder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EF7F831A84945A1282692552 /* ControlsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ControlsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		8BE77C5FD32951AA8260A96C /* ControlCenterBuilderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ControlCenterBuilderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		D4F9A6C27B1E4380A5D92F61 /* IntroductionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/IntroductionView.swift"; sourceTree = "<group>"; };
 		DAFA5982746E8BC51D01DE9E /* ControlsAppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/ControlsAppShortcuts.swift"; sourceTree = "<group>"; };
 		E8F28E81E77256BE5136FACE /* ShortcutBridgeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Shortcuts/ShortcutBridgeViewModel.swift"; sourceTree = "<group>"; };
-		DA2F960CF2C2C8EFB52C4A1D /* ShortcutControlPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Shortcuts/ShortcutControlPreview.swift"; sourceTree = "<group>"; };
 		AF8F4D7E4FBC62051521A814 /* ShortcutEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Shortcuts/ShortcutEditorView.swift"; sourceTree = "<group>"; };
 		63D15C40B901CD2687849A0A /* ShortcutSetupGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Shortcuts/ShortcutSetupGuideView.swift"; sourceTree = "<group>"; };
-		1D0E1481C1CAF43AF5145755 /* ShortcutsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Features/Shortcuts/ShortcutsView.swift"; sourceTree = "<group>"; };
 		A3347C21559BFF9D9FB0AD07 /* ShortcutButtonControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ControlsExtension/ShortcutButtonControl.swift"; sourceTree = "<group>"; };
 		E147B64C300BF1B708961A83 /* ShortcutToggleControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ControlsExtension/ShortcutToggleControl.swift"; sourceTree = "<group>"; };
-		EC561E46F7011BF6BCCB2286 /* ShortcutLauncherWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ControlsExtension/ShortcutLauncherWidget.swift"; sourceTree = "<group>"; };
 		DDC914383BC7988544104627 /* ControlPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/Design/ControlPalette.swift"; sourceTree = "<group>"; };
 		6192B3A95605EE6CC0938B36 /* ShortcutModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/Models/ShortcutModels.swift"; sourceTree = "<group>"; };
 		B7EDD289F592F76294E72936 /* ShortcutStateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Shared/Models/ShortcutStateStore.swift"; sourceTree = "<group>"; };
@@ -158,17 +146,14 @@
 				31DE673C47AB572FBAAE58F9,
 				3596A2D29BF05BD5A05833D4,
 				F8629D5413085EBF9C568E2A,
-				D4F9A6C27B1E4380A5D92F61,
 				07EF6A7081DD5F32839607FF,
 				58BC4B25B5C6545D89B9A4AC,
 				29CC9130DC595AF4A1ED7DE1,
 				D039A7BFA19F584296B2FD35,
 				6D1C65CDB8355FF2B5D933D6,
-				CF023B2571B35BC6A1A37CD8,
 				35160EB4DEE65E8DBB4BAAE6,
 				44FC15DD16ED59759293EC9B,
 				276F0E10EA9E5171BA996199,
-				B1906A6DB17550A380B4FE26,
 				A868357119CD5896894EA572,
 				1B27DDBFE7EE5410AA5C1215,
 				C1A60A48E3AD51E087E6B202,
@@ -185,13 +170,10 @@
 				A2D3F7E2A3025CBC902079AB,
 				DAFA5982746E8BC51D01DE9E,
 				E8F28E81E77256BE5136FACE,
-				DA2F960CF2C2C8EFB52C4A1D,
 				AF8F4D7E4FBC62051521A814,
 				63D15C40B901CD2687849A0A,
-				1D0E1481C1CAF43AF5145755,
 				A3347C21559BFF9D9FB0AD07,
 				E147B64C300BF1B708961A83,
-				EC561E46F7011BF6BCCB2286,
 				DDC914383BC7988544104627,
 				6192B3A95605EE6CC0938B36,
 				B7EDD289F592F76294E72936,
@@ -324,18 +306,13 @@
 				3097CEE178D55349AFB2177A,
 				870FDD1E0AE351FC9CA29DA3,
 				1BF95C3015F659B68E77E8EF,
-				A7C4B81E6D2F4A90B5E371C2,
 				C0EB283EA05757BEA1AB07A0,
 				78D22FD050AA5D89971F2FF0,
 				B559D9AE52C75C91B31D14B6,
-				66BE82B0D64A5718B1115397,
-				A2D828292C135FBF9801DAC2,
 				0E44054691302B64AFA277EE,
 				87EFC3AD84CBAEC7B65C72E5,
-				356D7751FF0CD7B61E163E8D,
 				05951E3E7571DBAF597F28AD,
 				FE6B3B88B63CA39243DDCEB0,
-				9ED9753466CC58DC1585CB69,
 				7621D7264088E535FA269395,
 				B0790665D975A73BD6780087,
 				C894FD5E0EF16014404E73FE,
@@ -363,7 +340,6 @@
 				7C6DFE0E3F465C418120C86C,
 				596D130EEDDA95EE6B559DCF,
 				2C1D45232063DCF57E087D6B,
-				B94AEA67AEB4AD0323B2B96C,
 				2D863277AECDDAC631F88189,
 				7D94A8F6AD92B1971D5ADA8D,
 				5BBE4F60F8AE85ECD3CBD2C7,

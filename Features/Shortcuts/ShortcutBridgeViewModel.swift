@@ -3,8 +3,7 @@ import Observation
 import SwiftUI
 @preconcurrency import UserNotifications
 
-/// Observable view model for the Shortcuts bridge screen.
-/// Reads live state from the App Group store shared with the controls extension.
+/// Coordinates shortcut profiles shared with the Control Center extension.
 @Observable
 @MainActor
 final class ShortcutBridgeViewModel {
@@ -12,8 +11,6 @@ final class ShortcutBridgeViewModel {
     private(set) var notificationStatus: UNAuthorizationStatus = .notDetermined
     var searchText = ""
     var errorMessage: String?
-
-    private var pollTask: Task<Void, Never>?
 
     var profiles: [ShortcutProfile] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -30,18 +27,6 @@ final class ShortcutBridgeViewModel {
     func startMonitoring() async {
         await refreshNotificationStatus()
         refresh()
-        pollTask?.cancel()
-        pollTask = Task { @MainActor in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1.5))
-                refresh()
-            }
-        }
-    }
-
-    func stopMonitoring() {
-        pollTask?.cancel()
-        pollTask = nil
     }
 
     func refresh() {
@@ -82,28 +67,6 @@ final class ShortcutBridgeViewModel {
         refresh()
     }
 
-    func createProfile(
-        name: String,
-        shortcutName: String,
-        symbolName: String,
-        activeSymbolName: String,
-        tint: ShortcutTint,
-        requiresAuthentication: Bool,
-        sizeMode: ShortcutDisplaySize
-    ) {
-        let profile = ShortcutProfile(
-            name: name,
-            shortcutName: shortcutName,
-            token: ShortcutStateStore.shared.makeUniqueToken(),
-            symbolName: symbolName,
-            activeSymbolName: activeSymbolName,
-            idleTint: tint,
-            requiresAuthentication: requiresAuthentication,
-            sizeMode: sizeMode
-        )
-        save(profile)
-    }
-
     func duplicate(_ source: ShortcutProfile) {
         var copy = source
         copy.id = UUID()
@@ -135,13 +98,18 @@ final class ShortcutBridgeViewModel {
     }
 
     func run(_ profile: ShortcutProfile) async {
-        _ = await ShortcutBridge.trigger(profileID: profile.id, action: .start)
-        await refreshNotificationStatus()
+        let outcome = await ShortcutBridge.trigger(profileID: profile.id, action: .start)
+        if !outcome.isSuccess {
+            errorMessage = outcome.failureDetail
+        }
         refresh()
     }
 
     func stop(_ profile: ShortcutProfile) async {
-        _ = await ShortcutBridge.trigger(profileID: profile.id, action: .stop)
+        let outcome = await ShortcutBridge.trigger(profileID: profile.id, action: .stop)
+        if !outcome.isSuccess {
+            errorMessage = outcome.failureDetail
+        }
         refresh()
     }
 }
