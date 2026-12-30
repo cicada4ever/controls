@@ -361,19 +361,19 @@ private extension ActionExecutor {
                 .joined(separator: " ")
             return textResult(cleaned, label: "Line breaks removed")
         case .sortLines:
-            return textResult(input.components(separatedBy: .newlines).sorted { $0.localizedStandardCompare($1) == .orderedAscending }.joined(separator: "\\n"), label: "Lines sorted")
+            return textResult(input.components(separatedBy: .newlines).sorted { $0.localizedStandardCompare($1) == .orderedAscending }.joined(separator: "\n"), label: "Lines sorted")
         case .removeDuplicateLines:
             var seen = Set<String>()
             let lines = input.components(separatedBy: .newlines).filter { seen.insert($0).inserted }
-            return textResult(lines.joined(separator: "\\n"), label: "Duplicate lines removed")
+            return textResult(lines.joined(separator: "\n"), label: "Duplicate lines removed")
         case .reverseLines:
-            return textResult(input.components(separatedBy: .newlines).reversed().joined(separator: "\\n"), label: "Lines reversed")
+            return textResult(input.components(separatedBy: .newlines).reversed().joined(separator: "\n"), label: "Lines reversed")
         case .wordCount:
             let count = input.split(whereSeparator: \.isWhitespace).count
-            return ActionExecutionResult(succeeded: true, summary: "Word count: \\(count)", outputValue: String(count))
+            return ActionExecutionResult(succeeded: true, summary: "Word count: \(count)", outputValue: String(count))
         case .characterCount:
             let count = input.count
-            return ActionExecutionResult(succeeded: true, summary: "Character count: \\(count)", outputValue: String(count))
+            return ActionExecutionResult(succeeded: true, summary: "Character count: \(count)", outputValue: String(count))
         case .findReplace:
             let needle = parameters["find"] ?? ""
             guard !needle.isEmpty else {
@@ -428,7 +428,7 @@ private extension ActionExecutor {
             guard let days = calendar.dateComponents([.day], from: start, to: end).day else {
                 return ActionExecutionResult(succeeded: false, summary: "Could not calculate date interval", outputValue: nil)
             }
-            return ActionExecutionResult(succeeded: true, summary: "\\(days) day(s) until target date", outputValue: String(days))
+            return ActionExecutionResult(succeeded: true, summary: "\(days) day(s) until target date", outputValue: String(days))
 
         case .appendScratchpad:
             guard let defaults = sharedDefaults() else { return storageUnavailable() }
@@ -437,7 +437,7 @@ private extension ActionExecutor {
             guard !addition.isEmpty else {
                 return ActionExecutionResult(succeeded: false, summary: "Scratchpad text is empty", outputValue: nil)
             }
-            let updated = existing.isEmpty ? addition : existing + "\\n" + addition
+            let updated = existing.isEmpty ? addition : existing + "\n" + addition
             defaults.set(updated, forKey: "scratchpad")
             return ActionExecutionResult(succeeded: true, summary: "Added to scratchpad", outputValue: updated)
         case .readScratchpad:
@@ -456,9 +456,9 @@ private extension ActionExecutor {
             let fileURL = directory.appendingPathComponent(name)
             do {
                 let value = try String(contentsOf: fileURL, encoding: .utf8)
-                return ActionExecutionResult(succeeded: true, summary: "Read \\(name)", outputValue: value)
+                return ActionExecutionResult(succeeded: true, summary: "Read \(name)", outputValue: value)
             } catch {
-                return ActionExecutionResult(succeeded: false, summary: "Could not read file: \\(error.localizedDescription)", outputValue: nil)
+                return ActionExecutionResult(succeeded: false, summary: "Could not read file: \(error.localizedDescription)", outputValue: nil)
             }
         case .incrementCounter:
             guard let defaults = sharedDefaults() else { return storageUnavailable() }
@@ -468,7 +468,7 @@ private extension ActionExecutor {
             }
             let next = defaults.double(forKey: key) + amount
             defaults.set(next, forKey: key)
-            return ActionExecutionResult(succeeded: true, summary: "Counter updated: \\(next)", outputValue: String(next))
+            return ActionExecutionResult(succeeded: true, summary: "Counter updated: \(next)", outputValue: String(next))
         case .setVariable:
             guard let defaults = sharedDefaults() else { return storageUnavailable() }
             guard let key = variableKey(parameters["name"]), let value = parameters["value"] else {
@@ -489,7 +489,7 @@ private extension ActionExecutor {
             }
             let next = !defaults.bool(forKey: key)
             defaults.set(next, forKey: key)
-            return ActionExecutionResult(succeeded: true, summary: "Flag is now \\(next ? "On" : "Off")", outputValue: String(next))
+            return ActionExecutionResult(succeeded: true, summary: "Flag is now \(next ? "On" : "Off")", outputValue: String(next))
 
         case .percentage:
             guard let number = Double(parameters["number"] ?? ""), let percent = Double(parameters["percent"] ?? ""),
@@ -497,7 +497,7 @@ private extension ActionExecutor {
                 return ActionExecutionResult(succeeded: false, summary: "Enter valid numbers", outputValue: nil)
             }
             let result = number * percent / 100
-            return numberResult(result, summary: "\\(percent)% of \\(number)")
+            return numberResult(result, summary: "\(percent)% of \(number)")
         case .roundNumber:
             guard let number = Double(parameters["number"] ?? ""), number.isFinite,
                   let places = Int(parameters["places"] ?? "2"), (0...6).contains(places) else {
@@ -518,7 +518,7 @@ private extension ActionExecutor {
             case "miToKm": result = value / 0.621371; label = "kilometers"
             default: return ActionExecutionResult(succeeded: false, summary: "Choose kmToMi or miToKm", outputValue: nil)
             }
-            return numberResult(result, summary: "Converted to \\(label)")
+            return numberResult(result, summary: "Converted to \(label)")
         case .convertTemperature:
             guard let value = Double(parameters["value"] ?? ""), value.isFinite else {
                 return ActionExecutionResult(succeeded: false, summary: "Enter a valid temperature", outputValue: nil)
@@ -531,7 +531,7 @@ private extension ActionExecutor {
             case "fToC": result = (value - 32) * 5 / 9; label = "°C"
             default: return ActionExecutionResult(succeeded: false, summary: "Choose cToF or fToC", outputValue: nil)
             }
-            return numberResult(result, summary: "Converted to \\(label)")
+            return numberResult(result, summary: "Converted to \(label)")
         case .coinFlip:
             let result = Bool.random() ? "Heads" : "Tails"
             return ActionExecutionResult(succeeded: true, summary: result, outputValue: result)
@@ -540,7 +540,7 @@ private extension ActionExecutor {
                 return ActionExecutionResult(succeeded: false, summary: "Choose 1–6 dice", outputValue: nil)
             }
             let rolls = (0..<count).map { _ in Int.random(in: 1...6) }
-            return ActionExecutionResult(succeeded: true, summary: "Rolled: \\(rolls.map(String.init).joined(separator: ", "))", outputValue: rolls.map(String.init).joined(separator: ", "))
+            return ActionExecutionResult(succeeded: true, summary: "Rolled: \(rolls.map(String.init).joined(separator: ", "))", outputValue: rolls.map(String.init).joined(separator: ", "))
 
         case .triggerShortcutProfile:
             guard let rawID = parameters["profileID"],
@@ -583,7 +583,7 @@ private extension ActionExecutor {
             }
             return textResult(result, label: pretty ? "JSON formatted" : "JSON minified")
         } catch {
-            return ActionExecutionResult(succeeded: false, summary: "Invalid JSON: \\(error.localizedDescription)", outputValue: nil)
+            return ActionExecutionResult(succeeded: false, summary: "Invalid JSON: \(error.localizedDescription)", outputValue: nil)
         }
     }
 
