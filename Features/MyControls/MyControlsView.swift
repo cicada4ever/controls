@@ -44,7 +44,6 @@ struct MyControlsView: View {
                 }
             }
             .navigationTitle("Controls")
-            .searchable(text: $viewModel.searchText, prompt: "Find a control")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -104,6 +103,7 @@ struct MyControlsView: View {
                 controlRow(control)
             }
         }
+        .searchable(text: $viewModel.searchText, prompt: "Find a control")
         .overlay {
             if filtered.isEmpty && !viewModel.searchText.isEmpty {
                 ContentUnavailableView.search(text: viewModel.searchText)
@@ -121,6 +121,7 @@ struct MyControlsView: View {
             }
             .padding()
         }
+        .searchable(text: $viewModel.searchText, prompt: "Find a control")
         .overlay {
             if filtered.isEmpty && !viewModel.searchText.isEmpty {
                 ContentUnavailableView.search(text: viewModel.searchText)
