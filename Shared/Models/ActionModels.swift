@@ -35,15 +35,15 @@ enum ActionCategory: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .device: "iphone"
         case .productivity: "checklist"
-        case .clipboard: "clipboard"
+        case .clipboard: "doc.on.clipboard"
         case .text: "textformat"
-        case .files: "folder"
+        case .files: "folder.fill"
         case .media: "music.note"
         case .network: "network"
-        case .time: "clock"
+        case .time: "clock.fill"
         case .utilities: "function"
         case .logic: "arrow.triangle.branch"
-        case .automation: "gearshape.2"
+        case .automation: "gearshape.fill"
         }
     }
 }
