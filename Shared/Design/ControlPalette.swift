@@ -35,6 +35,4 @@ enum LiquidGlassMaterial {
     static let interactive = Glass.regular.interactive()
     /// Non-interactive glass for informational badges and pinned status chips.
     static let regular = Glass.regular
-    /// Clear interactive glass for controls over rich content.
-    static let clearInteractive = Glass.clear.interactive()
 }
