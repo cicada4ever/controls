@@ -126,6 +126,7 @@ enum ActionKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case convertTemperature
     case coinFlip
     case rollDice
+    case triggerShortcutProfile
 
     var id: String { rawValue }
 }
