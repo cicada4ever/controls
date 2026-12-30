@@ -79,6 +79,8 @@ actor ActionExecutor {
             return await postNotification(parameters: action.parameters)
         case .openURLScheme:
             return validateURL(parameters: action.parameters)
+        default:
+            return await executeAdditional(action)
         }
     }
 
@@ -232,15 +234,15 @@ actor ActionExecutor {
         let method = (parameters["method"] ?? "GET")
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .uppercased()
-        guard method == "GET" || method == "POST" else {
-            return ActionExecutionResult(succeeded: false, summary: "HTTP method must be GET or POST", outputValue: nil)
+        guard ["GET", "POST", "PUT", "PATCH", "DELETE"].contains(method) else {
+            return ActionExecutionResult(succeeded: false, summary: "Unsupported HTTP method", outputValue: nil)
         }
 
         var request = URLRequest(url: url, timeoutInterval: 8)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-        if method == "POST", let body = parameters["body"], !body.isEmpty {
+        if method != "GET", let body = parameters["body"], !body.isEmpty {
             let bodyData = Data(body.utf8)
             do {
                 _ = try JSONSerialization.jsonObject(with: bodyData, options: [.fragmentsAllowed])
@@ -321,5 +323,287 @@ actor ActionExecutor {
             return ActionExecutionResult(succeeded: false, summary: "Invalid URL", outputValue: nil)
         }
         return ActionExecutionResult(succeeded: true, summary: "Ready: \(url.host ?? url.absoluteString)", outputValue: url.absoluteString)
+    }
+}
+
+
+private extension ActionExecutor {
+    func executeAdditional(_ action: ConfiguredAction) async -> ActionExecutionResult {
+        let parameters = action.parameters
+        let input = parameters["text"] ?? ""
+
+        switch action.kind {
+        case .readClipboard:
+            #if canImport(UIKit)
+            let value = await MainActor.run { UIPasteboard.general.string ?? "" }
+            guard !value.isEmpty else {
+                return ActionExecutionResult(succeeded: false, summary: "No readable text on clipboard", outputValue: nil)
+            }
+            return ActionExecutionResult(succeeded: true, summary: "Clipboard text loaded", outputValue: value)
+            #else
+            return ActionExecutionResult(succeeded: false, summary: "Clipboard unavailable", outputValue: nil)
+            #endif
+
+        case .uppercase:
+            return textResult(input.uppercased(), label: "Uppercase text ready")
+        case .lowercase:
+            return textResult(input.lowercased(), label: "Lowercase text ready")
+        case .titleCase:
+            return textResult(input.capitalized, label: "Title Case text ready")
+        case .trimWhitespace:
+            let cleaned = input.split(whereSeparator: \\.isWhitespace).joined(separator: " ")
+            return textResult(cleaned, label: "Whitespace cleaned")
+        case .removeLineBreaks:
+            let cleaned = input
+                .components(separatedBy: .newlines)
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+                .joined(separator: " ")
+            return textResult(cleaned, label: "Line breaks removed")
+        case .sortLines:
+            return textResult(input.components(separatedBy: .newlines).sorted { $0.localizedStandardCompare($1) == .orderedAscending }.joined(separator: "\\n"), label: "Lines sorted")
+        case .removeDuplicateLines:
+            var seen = Set<String>()
+            let lines = input.components(separatedBy: .newlines).filter { seen.insert($0).inserted }
+            return textResult(lines.joined(separator: "\\n"), label: "Duplicate lines removed")
+        case .reverseLines:
+            return textResult(input.components(separatedBy: .newlines).reversed().joined(separator: "\\n"), label: "Lines reversed")
+        case .wordCount:
+            let count = input.split(whereSeparator: \\.isWhitespace).count
+            return ActionExecutionResult(succeeded: true, summary: "Word count: \\(count)", outputValue: String(count))
+        case .characterCount:
+            let count = input.count
+            return ActionExecutionResult(succeeded: true, summary: "Character count: \\(count)", outputValue: String(count))
+        case .findReplace:
+            let needle = parameters["find"] ?? ""
+            guard !needle.isEmpty else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter text to find", outputValue: nil)
+            }
+            let replacement = input.replacingOccurrences(of: needle, with: parameters["replace"] ?? "")
+            return textResult(replacement, label: "Text replaced")
+        case .urlEncode:
+            guard let encoded = input.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
+                return ActionExecutionResult(succeeded: false, summary: "Could not encode text", outputValue: nil)
+            }
+            return textResult(encoded, label: "URL-encoded text ready")
+        case .urlDecode:
+            guard let decoded = input.removingPercentEncoding else {
+                return ActionExecutionResult(succeeded: false, summary: "Invalid percent-encoded text", outputValue: nil)
+            }
+            return textResult(decoded, label: "Decoded text ready")
+        case .base64Encode:
+            return textResult(Data(input.utf8).base64EncodedString(), label: "Base64 text ready")
+        case .base64Decode:
+            guard let data = Data(base64Encoded: input), let decoded = String(data: data, encoding: .utf8) else {
+                return ActionExecutionResult(succeeded: false, summary: "Input is not valid UTF-8 Base64", outputValue: nil)
+            }
+            return textResult(decoded, label: "Base64 decoded")
+        case .formatJSON:
+            return jsonResult(input, pretty: true)
+        case .minifyJSON:
+            return jsonResult(input, pretty: false)
+        case .slugify:
+            let folded = input.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            let words = folded.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+            return textResult(words.joined(separator: "-"), label: "Slug created")
+
+        case .copyCurrentDate:
+            let date = String(ISO8601DateFormatter().string(from: .now).prefix(10))
+            return await writeClipboard(date, summary: "Current date copied")
+        case .copyCurrentTime:
+            let time = Date.now.formatted(Date.FormatStyle().hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+            return await writeClipboard(time, summary: "Current time copied")
+        case .copyTimestamp:
+            return await writeClipboard(ISO8601DateFormatter().string(from: .now), summary: "Timestamp copied")
+        case .generateUUID:
+            let value = UUID().uuidString.lowercased()
+            return ActionExecutionResult(succeeded: true, summary: "UUID generated", outputValue: value)
+        case .daysUntilDate:
+            guard let raw = parameters["date"], let target = ISO8601DateFormatter.dateOnly.date(from: raw) else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter a date as yyyy-MM-dd", outputValue: nil)
+            }
+            let calendar = Calendar.current
+            let start = calendar.startOfDay(for: .now)
+            let end = calendar.startOfDay(for: target)
+            guard let days = calendar.dateComponents([.day], from: start, to: end).day else {
+                return ActionExecutionResult(succeeded: false, summary: "Could not calculate date interval", outputValue: nil)
+            }
+            return ActionExecutionResult(succeeded: true, summary: "\\(days) day(s) until target date", outputValue: String(days))
+
+        case .appendScratchpad:
+            guard let defaults = sharedDefaults() else { return storageUnavailable() }
+            let existing = defaults.string(forKey: "scratchpad") ?? ""
+            let addition = input.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !addition.isEmpty else {
+                return ActionExecutionResult(succeeded: false, summary: "Scratchpad text is empty", outputValue: nil)
+            }
+            let updated = existing.isEmpty ? addition : existing + "\\n" + addition
+            defaults.set(updated, forKey: "scratchpad")
+            return ActionExecutionResult(succeeded: true, summary: "Added to scratchpad", outputValue: updated)
+        case .readScratchpad:
+            guard let defaults = sharedDefaults() else { return storageUnavailable() }
+            let value = defaults.string(forKey: "scratchpad") ?? ""
+            guard !value.isEmpty else { return ActionExecutionResult(succeeded: false, summary: "Scratchpad is empty", outputValue: nil) }
+            return ActionExecutionResult(succeeded: true, summary: "Scratchpad loaded", outputValue: value)
+        case .clearScratchpad:
+            guard let defaults = sharedDefaults() else { return storageUnavailable() }
+            defaults.removeObject(forKey: "scratchpad")
+            return ActionExecutionResult(succeeded: true, summary: "Scratchpad cleared", outputValue: "")
+        case .readTextFile:
+            guard let directory = AppConstants.sharedFilesDirectory else { return storageUnavailable() }
+            let name = URL(fileURLWithPath: parameters["filename"] ?? "").lastPathComponent
+            guard !name.isEmpty else { return ActionExecutionResult(succeeded: false, summary: "Enter a filename", outputValue: nil) }
+            let fileURL = directory.appendingPathComponent(name)
+            do {
+                let value = try String(contentsOf: fileURL, encoding: .utf8)
+                return ActionExecutionResult(succeeded: true, summary: "Read \\(name)", outputValue: value)
+            } catch {
+                return ActionExecutionResult(succeeded: false, summary: "Could not read file: \\(error.localizedDescription)", outputValue: nil)
+            }
+        case .incrementCounter:
+            guard let defaults = sharedDefaults() else { return storageUnavailable() }
+            guard let key = variableKey(parameters["name"]),
+                  let amount = Double(parameters["amount"] ?? "1"), amount.isFinite else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter a valid counter name and increment", outputValue: nil)
+            }
+            let next = defaults.double(forKey: key) + amount
+            defaults.set(next, forKey: key)
+            return ActionExecutionResult(succeeded: true, summary: "Counter updated: \\(next)", outputValue: String(next))
+        case .setVariable:
+            guard let defaults = sharedDefaults() else { return storageUnavailable() }
+            guard let key = variableKey(parameters["name"]), let value = parameters["value"] else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter a variable name and value", outputValue: nil)
+            }
+            defaults.set(value, forKey: key)
+            return ActionExecutionResult(succeeded: true, summary: "Variable saved", outputValue: value)
+        case .getVariable:
+            guard let defaults = sharedDefaults() else { return storageUnavailable() }
+            guard let key = variableKey(parameters["name"]), let value = defaults.string(forKey: key) else {
+                return ActionExecutionResult(succeeded: false, summary: "Variable was not found", outputValue: nil)
+            }
+            return ActionExecutionResult(succeeded: true, summary: "Variable loaded", outputValue: value)
+        case .toggleBooleanFlag:
+            guard let defaults = sharedDefaults() else { return storageUnavailable() }
+            guard let key = variableKey(parameters["name"]) else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter a flag name", outputValue: nil)
+            }
+            let next = !defaults.bool(forKey: key)
+            defaults.set(next, forKey: key)
+            return ActionExecutionResult(succeeded: true, summary: "Flag is now \\(next ? "On" : "Off")", outputValue: String(next))
+
+        case .percentage:
+            guard let number = Double(parameters["number"] ?? ""), let percent = Double(parameters["percent"] ?? ""),
+                  number.isFinite, percent.isFinite else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter valid numbers", outputValue: nil)
+            }
+            let result = number * percent / 100
+            return numberResult(result, summary: "\\(percent)% of \\(number)")
+        case .roundNumber:
+            guard let number = Double(parameters["number"] ?? ""), number.isFinite,
+                  let places = Int(parameters["places"] ?? "2"), (0...6).contains(places) else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter a number and 0–6 decimal places", outputValue: nil)
+            }
+            let scale = pow(10.0, Double(places))
+            let result = (number * scale).rounded() / scale
+            return numberResult(result, summary: "Number rounded")
+        case .convertDistance:
+            guard let value = Double(parameters["value"] ?? ""), value.isFinite else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter a valid distance", outputValue: nil)
+            }
+            let direction = parameters["direction"] ?? "kmToMi"
+            let result: Double
+            let label: String
+            switch direction {
+            case "kmToMi": result = value * 0.621371; label = "miles"
+            case "miToKm": result = value / 0.621371; label = "kilometers"
+            default: return ActionExecutionResult(succeeded: false, summary: "Choose kmToMi or miToKm", outputValue: nil)
+            }
+            return numberResult(result, summary: "Converted to \\(label)")
+        case .convertTemperature:
+            guard let value = Double(parameters["value"] ?? ""), value.isFinite else {
+                return ActionExecutionResult(succeeded: false, summary: "Enter a valid temperature", outputValue: nil)
+            }
+            let direction = parameters["direction"] ?? "cToF"
+            let result: Double
+            let label: String
+            switch direction {
+            case "cToF": result = value * 9 / 5 + 32; label = "°F"
+            case "fToC": result = (value - 32) * 5 / 9; label = "°C"
+            default: return ActionExecutionResult(succeeded: false, summary: "Choose cToF or fToC", outputValue: nil)
+            }
+            return numberResult(result, summary: "Converted to \\(label)")
+        case .coinFlip:
+            let result = Bool.random() ? "Heads" : "Tails"
+            return ActionExecutionResult(succeeded: true, summary: result, outputValue: result)
+        case .rollDice:
+            guard let count = Int(parameters["count"] ?? "1"), (1...6).contains(count) else {
+                return ActionExecutionResult(succeeded: false, summary: "Choose 1–6 dice", outputValue: nil)
+            }
+            let rolls = (0..<count).map { _ in Int.random(in: 1...6) }
+            return ActionExecutionResult(succeeded: true, summary: "Rolled: \\(rolls.map(String.init).joined(separator: ", "))", outputValue: rolls.map(String.init).joined(separator: ", "))
+
+        default:
+            return ActionExecutionResult(succeeded: false, summary: "This action is not implemented", outputValue: nil)
+        }
+    }
+
+    func textResult(_ value: String, label: String) -> ActionExecutionResult {
+        ActionExecutionResult(succeeded: true, summary: label, outputValue: value)
+    }
+
+    func jsonResult(_ input: String, pretty: Bool) -> ActionExecutionResult {
+        guard let data = input.data(using: .utf8) else {
+            return ActionExecutionResult(succeeded: false, summary: "JSON input is empty", outputValue: nil)
+        }
+        do {
+            let object = try JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
+            let options: JSONSerialization.WritingOptions = pretty ? [.prettyPrinted, .sortedKeys, .fragmentsAllowed] : [.sortedKeys, .fragmentsAllowed]
+            let encoded = try JSONSerialization.data(withJSONObject: object, options: options)
+            guard let result = String(data: encoded, encoding: .utf8) else {
+                return ActionExecutionResult(succeeded: false, summary: "Could not encode JSON", outputValue: nil)
+            }
+            return textResult(result, label: pretty ? "JSON formatted" : "JSON minified")
+        } catch {
+            return ActionExecutionResult(succeeded: false, summary: "Invalid JSON: \\(error.localizedDescription)", outputValue: nil)
+        }
+    }
+
+    func writeClipboard(_ value: String, summary: String) async -> ActionExecutionResult {
+        #if canImport(UIKit)
+        await MainActor.run { UIPasteboard.general.string = value }
+        return ActionExecutionResult(succeeded: true, summary: summary, outputValue: value)
+        #else
+        return ActionExecutionResult(succeeded: false, summary: "Clipboard unavailable", outputValue: nil)
+        #endif
+    }
+
+    func sharedDefaults() -> UserDefaults? {
+        UserDefaults(suiteName: AppConstants.appGroupIdentifier)
+    }
+
+    func variableKey(_ name: String?) -> String? {
+        let cleaned = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !cleaned.isEmpty, cleaned.count <= 64 else { return nil }
+        return "control.variable.\(cleaned)"
+    }
+
+    func storageUnavailable() -> ActionExecutionResult {
+        ActionExecutionResult(succeeded: false, summary: "Shared app storage is unavailable", outputValue: nil)
+    }
+
+    func numberResult(_ value: Double, summary: String) -> ActionExecutionResult {
+        guard value.isFinite else {
+            return ActionExecutionResult(succeeded: false, summary: "Calculation result is not finite", outputValue: nil)
+        }
+        let output = value.formatted(.number.precision(.fractionLength(0...6)))
+        return ActionExecutionResult(succeeded: true, summary: "\(summary): \(output)", outputValue: output)
+    }
+}
+
+private extension ISO8601DateFormatter {
+    static var dateOnly: ISO8601DateFormatter {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate]
+        return formatter
     }
 }
