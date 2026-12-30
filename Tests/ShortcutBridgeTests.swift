@@ -89,6 +89,25 @@ final class ShortcutBridgeTests: XCTestCase {
         XCTAssertEqual(store.profile(token: first.token.lowercased())?.id, first.id)
     }
 
+
+    func testConcurrentUpsertsDoNotLoseProfiles() async throws {
+        let store = try makeStore()
+
+        await withTaskGroup(of: Bool.self) { group in
+            for index in 0..<32 {
+                group.addTask {
+                    store.upsert(ShortcutProfile(name: "Concurrent \\(index)"))
+                }
+            }
+
+            for await saved in group {
+                XCTAssertTrue(saved)
+            }
+        }
+
+        XCTAssertEqual(store.profiles().count, 32)
+    }
+
     private func makeStore() throws -> ShortcutStateStore {
         let suiteName = "com.cicada.Controls.Tests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))

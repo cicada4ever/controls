@@ -4,7 +4,7 @@ import WidgetKit
 
 struct RunCustomButtonIntent: AppIntent {
     static let title: LocalizedStringResource = "Run Custom Button Control"
-    static let openAppWhenRun: Bool = false
+    static let supportedModes: IntentModes = [.background]
 
     @Parameter(title: "Control ID")
     var controlID: String
@@ -23,10 +23,24 @@ struct RunCustomButtonIntent: AppIntent {
             return .result()
         }
 
-        let needsConfirmation = snapshot.requiresUnlock ||
-            (snapshot.confirmDestructive && snapshot.actions.contains {
-                ActionRegistry.definition(for: $0.kind).isDestructive
-            })
+        let shortcutRequiresConfirmation = snapshot.actions.contains { action in
+            guard action.kind == .triggerShortcutProfile,
+                  let rawID = action.parameters["profileID"],
+                  let profileID = UUID(uuidString: rawID),
+                  let profile = ShortcutStateStore.shared.profile(id: profileID) else {
+                return false
+            }
+            return profile.requiresAuthentication
+        }
+        let hasDestructiveAction = snapshot.actions.contains { action in
+            if ActionRegistry.definition(for: action.kind).isDestructive {
+                return true
+            }
+            return action.kind == .httpRequest &&
+                (action.parameters["method"] ?? "GET").uppercased() == "DELETE"
+        }
+        let needsConfirmation = snapshot.requiresUnlock || shortcutRequiresConfirmation ||
+            (snapshot.confirmDestructive && hasDestructiveAction)
         if needsConfirmation {
             try await requestConfirmation()
         }
@@ -40,7 +54,7 @@ struct RunCustomButtonIntent: AppIntent {
 
 struct SetCustomToggleIntent: SetValueIntent {
     static let title: LocalizedStringResource = "Toggle Custom Control"
-    static let openAppWhenRun: Bool = false
+    static let supportedModes: IntentModes = [.background]
 
     @Parameter(title: "State")
     var value: Bool
@@ -64,10 +78,24 @@ struct SetCustomToggleIntent: SetValueIntent {
             return .result()
         }
 
-        let needsConfirmation = snapshot.requiresUnlock ||
-            (snapshot.confirmDestructive && snapshot.actions.contains {
-                ActionRegistry.definition(for: $0.kind).isDestructive
-            })
+        let shortcutRequiresConfirmation = snapshot.actions.contains { action in
+            guard action.kind == .triggerShortcutProfile,
+                  let rawID = action.parameters["profileID"],
+                  let profileID = UUID(uuidString: rawID),
+                  let profile = ShortcutStateStore.shared.profile(id: profileID) else {
+                return false
+            }
+            return profile.requiresAuthentication
+        }
+        let hasDestructiveAction = snapshot.actions.contains { action in
+            if ActionRegistry.definition(for: action.kind).isDestructive {
+                return true
+            }
+            return action.kind == .httpRequest &&
+                (action.parameters["method"] ?? "GET").uppercased() == "DELETE"
+        }
+        let needsConfirmation = snapshot.requiresUnlock || shortcutRequiresConfirmation ||
+            (snapshot.confirmDestructive && hasDestructiveAction)
         if needsConfirmation {
             try await requestConfirmation()
         }

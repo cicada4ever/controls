@@ -32,8 +32,32 @@ struct MyControlsView: View {
         case shortcut(ShortcutProfile)
     }
 
+    private struct ControlGroup: Identifiable {
+        let name: String
+        let tint: ControlTintOption
+        let controls: [ControlConfig]
+        var id: String { name }
+    }
+
     private var visibleControls: [ControlConfig] {
         viewModel.filteredControls(controls)
+    }
+
+    private var controlGroups: [ControlGroup] {
+        let grouped = Dictionary(grouping: visibleControls, by: \.collectionName)
+        let categories = ControlCategoryStore.load()
+        let orderedNames = categories.map(\.name)
+        let extraNames = grouped.keys.filter { !orderedNames.contains($0) }.sorted()
+        let names = orderedNames + extraNames
+
+        return names.compactMap { name in
+            guard let items = grouped[name], !items.isEmpty else { return nil }
+            return ControlGroup(
+                name: name,
+                tint: categories.first { $0.name == name }?.tint ?? .gray,
+                controls: items
+            )
+        }
     }
 
     var body: some View {
@@ -51,11 +75,14 @@ struct MyControlsView: View {
                     }
                 }
 
-                if !visibleControls.isEmpty {
-                    Section("Actions & Timers") {
-                        ForEach(visibleControls) { control in
+                ForEach(controlGroups) { group in
+                    Section {
+                        ForEach(group.controls) { control in
                             actionRow(control)
                         }
+                    } header: {
+                        Label(group.name, systemImage: "tag.fill")
+                            .foregroundStyle(group.tint.systemColor)
                     }
                 }
 

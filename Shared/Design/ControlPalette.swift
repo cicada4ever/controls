@@ -10,6 +10,11 @@ extension ControlTintOption {
         case .orange: .orange
         case .indigo: .indigo
         case .red: .red
+        case .purple: .purple
+        case .pink: .pink
+        case .teal: .teal
+        case .yellow: .yellow
+        case .gray: .gray
         }
     }
 }

@@ -10,6 +10,10 @@ struct ControlEditorView: View {
 
     @State private var name: String = ""
     @State private var template: ControlTemplateKind = .button
+    @State private var collectionName = "Uncategorized"
+    @State private var categoryDefinitions = ControlCategoryStore.load()
+    @State private var newCategoryName = ""
+    @State private var newCategoryTint: ControlTintOption = .blue
     @State private var symbolName: String = "bolt.fill"
     @State private var offSymbolName: String = "bolt.slash.fill"
     @State private var statusLabel: String = ""
@@ -19,15 +23,30 @@ struct ControlEditorView: View {
     @State private var requiresUnlock: Bool = false
     @State private var confirmDestructive: Bool = false
     @State private var actions: [ConfiguredAction] = []
+    @State private var actionSearchText = ""
+    @State private var actionCategoryFilter = "all"
 
     @State private var activeSheet: EditorSheet?
     @State private var saveErrorMessage: String?
+    @State private var actionStorageIsCorrupted = false
 
     private enum EditorSheet: String, Identifiable {
         case onSymbol
         case offSymbol
         case addAction
+        case newCategory
         var id: String { rawValue }
+    }
+
+    private var hasMissingRequiredParameters: Bool {
+        actions.contains { action in
+            let definition = ActionRegistry.definition(for: action.kind)
+            return definition.parameters.contains { parameter in
+                guard parameter.isRequired else { return false }
+                let value = action.parameters[parameter.key] ?? parameter.defaultValue
+                return value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            }
+        }
     }
 
     var body: some View {
@@ -40,6 +59,21 @@ struct ControlEditorView: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                }
+
+                Section("Category") {
+                    Picker("Collection", selection: $collectionName) {
+                        ForEach(categoryDefinitions) { category in
+                            Label(category.name, systemImage: "tag.fill")
+                                .foregroundStyle(category.tint.systemColor)
+                                .tag(category.name)
+                        }
+                    }
+                    Button("Create Category", systemImage: "plus") {
+                        newCategoryName = ""
+                        newCategoryTint = .blue
+                        activeSheet = .newCategory
+                    }
                 }
 
                 Section("Appearance") {
@@ -104,6 +138,12 @@ struct ControlEditorView: View {
                         activeSheet = .addAction
                     }
                     .buttonStyle(.borderless)
+
+                    if hasMissingRequiredParameters {
+                        Label("Complete the required fields in each action before saving.", systemImage: "exclamationmark.circle")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 Section("Security") {
@@ -122,7 +162,7 @@ struct ControlEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { save() }
-                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || actions.isEmpty)
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || actions.isEmpty || hasMissingRequiredParameters || actionStorageIsCorrupted)
                 }
             }
             .onAppear(perform: loadExisting)
@@ -134,6 +174,8 @@ struct ControlEditorView: View {
                     SFSymbolPickerView(selectedSymbol: $offSymbolName)
                 case .addAction:
                     addActionSheet
+                case .newCategory:
+                    newCategorySheet
                 }
             }
             .alert("Couldn't Save Control", isPresented: Binding(
@@ -145,6 +187,17 @@ struct ControlEditorView: View {
                 Text(saveErrorMessage ?? "")
             }
         }
+    }
+
+    private func parameterBinding(
+        action: Binding<ConfiguredAction>,
+        key: String,
+        defaultValue: String
+    ) -> Binding<String> {
+        Binding(
+            get: { action.wrappedValue.parameters[key] ?? defaultValue },
+            set: { action.wrappedValue.parameters[key] = $0 }
+        )
     }
 
     private func actionEditorRow(action: Binding<ConfiguredAction>) -> some View {
@@ -171,34 +224,61 @@ struct ControlEditorView: View {
                 }
                 .pickerStyle(.segmented)
             }
+            TextField(
+                "Run only if previous output equals",
+                text: Binding(
+                    get: { action.wrappedValue.runOnlyWhenOutputEquals ?? "" },
+                    set: { value in
+                        let cleaned = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                        action.wrappedValue.runOnlyWhenOutputEquals = cleaned.isEmpty ? nil : cleaned
+                    }
+                ),
+                prompt: Text("Leave blank to always run")
+            )
+            .textFieldStyle(.roundedBorder)
+            .accessibilityHint("Compares the previous action's output using an exact text match.")
+
             ForEach(def.parameters) { spec in
                 if spec.key == "method" {
-                    Picker(spec.label, selection: Binding(
-                        get: { action.wrappedValue.parameters[spec.key] ?? spec.defaultValue },
-                        set: { action.wrappedValue.parameters[spec.key] = $0 }
-                    )) {
+                    Picker(spec.label, selection: parameterBinding(action: action, key: spec.key, defaultValue: spec.defaultValue)) {
                         Text("GET").tag("GET")
                         Text("POST").tag("POST")
+                        Text("PUT").tag("PUT")
+                        Text("PATCH").tag("PATCH")
+                        Text("DELETE").tag("DELETE")
+                    }
+                } else if spec.key == "direction" {
+                    Picker(spec.label, selection: parameterBinding(action: action, key: spec.key, defaultValue: spec.defaultValue)) {
+                        if action.wrappedValue.kind == .convertDistance {
+                            Text("Kilometers to Miles").tag("kmToMi")
+                            Text("Miles to Kilometers").tag("miToKm")
+                        } else {
+                            Text("Celsius to Fahrenheit").tag("cToF")
+                            Text("Fahrenheit to Celsius").tag("fToC")
+                        }
+                    }
+                } else if spec.key == "profileID" {
+                    let profiles = ShortcutStateStore.shared.profiles()
+                    Picker(spec.label, selection: parameterBinding(action: action, key: spec.key, defaultValue: spec.defaultValue)) {
+                        Text("Choose a Shortcut Profile").tag("")
+                        ForEach(profiles) { profile in
+                            Text(profile.normalizedName).tag(profile.id.uuidString)
+                        }
+                    }
+                } else if spec.key == "mode" && action.wrappedValue.kind == .triggerShortcutProfile {
+                    Picker(spec.label, selection: parameterBinding(action: action, key: spec.key, defaultValue: spec.defaultValue)) {
+                        Text("Start").tag("start")
+                        Text("Stop").tag("stop")
                     }
                 } else {
                     TextField(
-                        "",
-                        text: Binding(
-                            get: { action.wrappedValue.parameters[spec.key] ?? spec.defaultValue },
-                            set: { action.wrappedValue.parameters[spec.key] = $0 }
-                        )
+                        spec.label,
+                        text: parameterBinding(action: action, key: spec.key, defaultValue: spec.defaultValue),
+                        prompt: Text(spec.placeholder)
                     )
                     .textFieldStyle(.roundedBorder)
-                    .keyboardType(["minutes", "min", "max"].contains(spec.key) ? .numberPad : .default)
+                    .keyboardType(["minutes", "min", "max", "amount", "number", "percent", "places", "count", "value"].contains(spec.key) ? .decimalPad : .default)
                     .accessibilityLabel(spec.label)
-                    .overlay(alignment: .topLeading) {
-                        Text(spec.label)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 5)
-                            .padding(.top, -8)
-                            .background(.background)
-                    }
                 }
             }
             if let note = def.limitationNote {
@@ -210,25 +290,127 @@ struct ControlEditorView: View {
         .padding(.vertical, 4)
     }
 
-    private var addActionSheet: some View {
+    private var newCategorySheet: some View {
         NavigationStack {
-            List {
-                ForEach(ActionRegistry.groupedByCategory(), id: \.0) { category, items in
-                    Section(category.displayName) {
-                        ForEach(items) { def in
-                            Button {
-                                var defaults: [String: String] = [:]
-                                for p in def.parameters { defaults[p.key] = p.defaultValue }
-                                actions.append(ConfiguredAction(kind: def.kind, parameters: defaults))
-                                activeSheet = nil
-                            } label: {
-                                Label(def.title, systemImage: def.systemImage)
-                            }
+            Form {
+                TextField("Category Name", text: $newCategoryName)
+                    .textInputAutocapitalization(.words)
+                Picker("Color Tag", selection: $newCategoryTint) {
+                    ForEach(ControlTintOption.allCases) { tint in
+                        HStack {
+                            Circle().fill(tint.systemColor).frame(width: 12, height: 12)
+                            Text(tint.displayName)
                         }
+                        .tag(tint)
                     }
                 }
             }
-            .navigationTitle("Add Action")
+            .navigationTitle("New Category")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { activeSheet = nil }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") { createCategory() }
+                        .disabled(newCategoryName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+
+    private func createCategory() {
+        categoryDefinitions = ControlCategoryStore.add(name: newCategoryName, tint: newCategoryTint)
+        let requestedName = newCategoryName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let createdCategory = categoryDefinitions.first(where: {
+            $0.name.localizedCaseInsensitiveCompare(requestedName) == .orderedSame
+        }) else {
+            saveErrorMessage = "The category couldn't be saved. Existing category data may be unreadable and has been preserved."
+            return
+        }
+        collectionName = createdCategory.name
+        activeSheet = nil
+    }
+
+    private var filteredActionGroups: [(ActionCategory, [ActionDefinition])] {
+        ActionRegistry.groupedByCategory().compactMap { category, definitions in
+            guard actionCategoryFilter == "all" || actionCategoryFilter == category.rawValue else {
+                return nil
+            }
+            let query = actionSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let matches = definitions.filter { definition in
+                query.isEmpty ||
+                    definition.title.localizedCaseInsensitiveContains(query) ||
+                    definition.summary.localizedCaseInsensitiveContains(query) ||
+                    definition.category.displayName.localizedCaseInsensitiveContains(query)
+            }
+            return matches.isEmpty ? nil : (category, matches)
+        }
+    }
+
+    private var addActionSheet: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Picker("Category", selection: $actionCategoryFilter) {
+                        Text("All Actions").tag("all")
+                        ForEach(ActionCategory.allCases) { category in
+                            Label(category.displayName, systemImage: category.systemImage)
+                                .tag(category.rawValue)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                }
+
+                ForEach(filteredActionGroups, id: \.0) { category, items in
+                    Section {
+                        ForEach(items) { definition in
+                            Button {
+                                let defaults = Dictionary(
+                                    uniqueKeysWithValues: definition.parameters.map { ($0.key, $0.defaultValue) }
+                                )
+                                actions.append(ConfiguredAction(kind: definition.kind, parameters: defaults))
+                                actionSearchText = ""
+                                activeSheet = nil
+                            } label: {
+                                HStack(alignment: .top, spacing: 12) {
+                                    Image(systemName: definition.systemImage)
+                                        .font(.title3)
+                                        .foregroundStyle(categoryTint(category))
+                                        .frame(width: 28)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(definition.title)
+                                            .foregroundStyle(.primary)
+                                        Text(definition.summary)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(2)
+                                    }
+                                    Spacer(minLength: 8)
+                                    Text(definition.backgroundSupport.badgeText)
+                                        .font(.caption2.weight(.medium))
+                                        .foregroundStyle(.secondary)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 4)
+                                        .background(.quaternary, in: Capsule())
+                                }
+                                .contentShape(Rectangle())
+                                .padding(.vertical, 3)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    } header: {
+                        Label(category.displayName, systemImage: category.systemImage)
+                            .foregroundStyle(categoryTint(category))
+                    }
+                }
+
+                if filteredActionGroups.isEmpty {
+                    ContentUnavailableView.search(text: actionSearchText)
+                }
+            }
+            .searchable(text: $actionSearchText, prompt: "Search actions")
+            .navigationTitle("Action Library")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -238,9 +420,27 @@ struct ControlEditorView: View {
         }
     }
 
+    private func categoryTint(_ category: ActionCategory) -> Color {
+        switch category {
+        case .device: .blue
+        case .productivity: .orange
+        case .clipboard: .teal
+        case .text: .purple
+        case .files: .brown
+        case .media: .pink
+        case .network: .cyan
+        case .time: .indigo
+        case .utilities: .mint
+        case .logic: .green
+        case .automation: .accentColor
+        }
+    }
+
     private func loadExisting() {
         guard let control = existingControl else { return }
         name = control.name
+        collectionName = control.collectionName
+        categoryDefinitions = ControlCategoryStore.load()
         template = control.template
         symbolName = control.symbolName
         offSymbolName = control.offSymbolName
@@ -250,12 +450,17 @@ struct ControlEditorView: View {
         tint = control.tint
         requiresUnlock = control.requiresUnlock
         confirmDestructive = control.confirmDestructive
+        guard control.actionsAreReadable else {
+            actionStorageIsCorrupted = true
+            saveErrorMessage = "Saved action data could not be decoded. The original data has been preserved; saving this control is disabled to prevent data loss."
+            return
+        }
         actions = control.actions
     }
 
     private func save() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedName.isEmpty, !actions.isEmpty else { return }
+        guard !trimmedName.isEmpty, !actions.isEmpty, !hasMissingRequiredParameters, !actionStorageIsCorrupted else { return }
 
         let originalSnapshot = existingControl.map { ControlConfigSnapshot(from: $0) }
         let originalUpdatedAt = existingControl?.updatedAt
@@ -263,6 +468,7 @@ struct ControlEditorView: View {
 
         if let control = existingControl {
             control.name = trimmedName
+            control.collectionName = collectionName
             control.template = template
             control.symbolName = symbolName
             control.offSymbolName = offSymbolName
@@ -277,6 +483,7 @@ struct ControlEditorView: View {
         } else {
             let newControl = ControlConfig(
                 name: trimmedName,
+                collectionName: collectionName,
                 template: template,
                 symbolName: symbolName,
                 offSymbolName: offSymbolName,
@@ -299,6 +506,7 @@ struct ControlEditorView: View {
         } catch {
             if let control = existingControl, let snapshot = originalSnapshot {
                 control.name = snapshot.name
+                control.collectionName = snapshot.collectionName
                 control.template = snapshot.template
                 control.symbolName = snapshot.symbolName
                 control.offSymbolName = snapshot.offSymbolName
