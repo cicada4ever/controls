@@ -4,7 +4,7 @@ import SwiftUI
 struct MyControlsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @Query(sort: \\ControlConfig.updatedAt, order: .reverse) private var controls: [ControlConfig]
+    @Query(sort: \ControlConfig.updatedAt, order: .reverse) private var controls: [ControlConfig]
 
     @Bindable var viewModel: ControlStoreViewModel
     @State private var controlToDelete: ControlConfig?
