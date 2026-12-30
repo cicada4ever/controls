@@ -2,6 +2,40 @@ import XCTest
 @testable import ControlCenterBuilder
 
 final class ActionExecutorTests: XCTestCase {
+
+    func testEveryActionKindHasAnActionDefinition() {
+        let registeredKinds = Set(ActionRegistry.all.map(\\.kind))
+        XCTAssertEqual(registeredKinds, Set(ActionKind.allCases))
+    }
+
+    func testTextActionsCanChainPreviousOutput() async {
+        let actions = [
+            ConfiguredAction(kind: .uppercase, parameters: ["text": "hello Control Center"]),
+            ConfiguredAction(kind: .slugify, parameters: ["text": "{{output}}"])
+        ]
+
+        let result = await ActionExecutor.shared.executeSequence(actions, targetState: nil)
+        XCTAssertTrue(result.succeeded)
+        XCTAssertEqual(result.outputValue, "hello-control-center")
+    }
+
+    func testPercentageAndRoundingActionsChain() async {
+        let actions = [
+            ConfiguredAction(kind: .percentage, parameters: ["number": "199.99", "percent": "15"]),
+            ConfiguredAction(kind: .roundNumber, parameters: ["number": "{{output}}", "places": "2"])
+        ]
+
+        let result = await ActionExecutor.shared.executeSequence(actions, targetState: nil)
+        XCTAssertTrue(result.succeeded)
+        XCTAssertEqual(result.outputValue, "30")
+    }
+
+    func testHTTPActionRegistryExposesSafeMethodOptions() {
+        let definition = ActionRegistry.definition(for: .httpRequest)
+        XCTAssertEqual(definition.parameters.first(where: { $0.key == "method" })?.defaultValue, "GET")
+        XCTAssertEqual(definition.parameters.first(where: { $0.key == "url" })?.isRequired, true)
+    }
+
     func testArithmeticParserBasicOperations() throws {
         XCTAssertEqual(try ArithmeticParser.evaluate("2 + 3 * 4"), 14)
         XCTAssertEqual(try ArithmeticParser.evaluate("(2 + 3) * 4"), 20)
