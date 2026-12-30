@@ -5,8 +5,9 @@ Native SwiftUI + WidgetKit + App Intents + SwiftData app for creating configurab
 ## Product behavior
 
 - One primary controls screen; settings and create actions live in the navigation toolbar.
-- A short introduction appears on first launch and again when the app's marketing version changes.
+- A short introduction appears on first launch and again when the app marketing version or build number changes.
 - Saved controls can be run in the app and configured in Apple's Control Gallery.
+- The app shows an in-progress indicator while a saved control is running, then displays its latest result.
 - Native Control Center buttons and toggles execute the app's own supported App Intents.
 
 ## Important Shortcuts platform limitation
@@ -20,4 +21,5 @@ The current action engine is app-owned; it is not a bridge to the Shortcuts app.
 - Open ControlCenterBuilder.xcodeproj in Xcode 16+ (or regenerate with XcodeGen from project.yml).
 - iOS deployment target: 18.0; Swift 6 language mode.
 - App and ControlsExtension share SwiftData through the configured App Group.
-- No build, test, or workflow was run as part of the latest UI changes.
+- Liquid Glass is provided by the system's native toolbar appearance on supported OS versions; older supported iOS versions use their native toolbar appearance.
+- Build, test, and workflow execution were intentionally skipped for this revision.
