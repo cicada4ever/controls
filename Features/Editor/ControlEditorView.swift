@@ -322,9 +322,13 @@ struct ControlEditorView: View {
     private func createCategory() {
         categoryDefinitions = ControlCategoryStore.add(name: newCategoryName, tint: newCategoryTint)
         let requestedName = newCategoryName.trimmingCharacters(in: .whitespacesAndNewlines)
-        collectionName = categoryDefinitions.first {
+        guard let createdCategory = categoryDefinitions.first(where: {
             $0.name.localizedCaseInsensitiveCompare(requestedName) == .orderedSame
-        }?.name ?? "Uncategorized"
+        }) else {
+            saveErrorMessage = "The category couldn't be saved. Existing category data may be unreadable and has been preserved."
+            return
+        }
+        collectionName = createdCategory.name
         activeSheet = nil
     }
 
