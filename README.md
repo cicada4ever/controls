@@ -4,23 +4,23 @@ A native iOS app for building reusable action sequences and assigning them to co
 
 ## Action library
 
-The action editor contains **50 registered action definitions** across 11 built-in categories. The library is searchable, can be filtered by category, and shows each action's execution mode and platform caveat before it is added to a sequence.
+The action editor contains **57 registered action definitions** across 11 built-in categories. The library is searchable, can be filtered by category, and shows each action's execution mode and platform caveat before it is added to a sequence.
 
 Current native actions include:
 
 - **Device:** Haptic Feedback.
 - **Productivity:** Start Timer, Stop Timer, Append to Scratchpad, Read Scratchpad, Clear Scratchpad.
 - **Clipboard:** Read Clipboard, Copy Text.
-- **Text:** Uppercase, Lowercase, Title Case, Trim Extra Spaces, Remove Line Breaks, Sort Lines, Remove Duplicate Lines, Reverse Lines, Word Count, Character Count, Find & Replace, URL Encode/Decode, Base64 Encode/Decode, Format JSON, Minify JSON, Slugify Text.
+- **Text:** Uppercase, Lowercase, Title Case, Trim Extra Spaces, Remove Line Breaks, Sort Lines, Remove Duplicate Lines, Reverse Lines, Word Count, Character Count, Find & Replace, Extract Email Addresses, Extract URLs, Clean Tracking Parameters, Add Line Numbers, Markdown Bullets/Quote, URL Encode/Decode, Base64 Encode/Decode, Format JSON, Minify JSON, Slugify Text.
 - **Files:** Save Text File, Read Text File.
 - **Media:** Play / Pause Media.
 - **Network:** HTTPS Request (GET, POST, PUT, PATCH, DELETE).
 - **Time:** Copy Current Date, Copy Current Time, Copy Date & Time Stamp, Days Until Date.
-- **Utilities:** Random Number, Calculate, Generate UUID, Percentage Of, Round Number, Convert km ↔ mi, Convert °C ↔ °F, Flip a Coin, Roll Dice.
+- **Utilities:** Random Number, Calculate, Generate UUID, Percentage Of, Round Number, Convert km ↔ mi, Convert °C ↔ °F, Flip a Coin, Roll Dice, SHA-256 Hash.
 - **Logic:** Set Variable, Get Variable, Increment Counter, Toggle Boolean Flag.
 - **Automation:** Send Notification, Validate URL, Run Shortcut Profile.
 
-This is the first implementation tranche from the supplied 450-action catalog. It does **not** claim that all 450 ideas are implemented yet. Restricted system controls, screenshot capture, screen recording, settings radios, HealthKit, EventKit, HomeKit, Live Activities, and other device-specific actions still need their own supported implementation or Apple Shortcuts bridge.
+This is the first implementation tranche from the supplied 450-action catalog. Email/URL extraction uses local text processing, tracking cleanup only edits URL query items, and SHA-256 hashing uses CryptoKit. It does **not** claim that all 450 ideas are implemented yet. Restricted system controls, screenshot capture, screen recording, settings radios, HealthKit, EventKit, HomeKit, Live Activities, and other device-specific actions still need their own supported implementation or Apple Shortcuts bridge.
 
 ## Building sequences
 
