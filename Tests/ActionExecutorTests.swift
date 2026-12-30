@@ -4,7 +4,7 @@ import XCTest
 final class ActionExecutorTests: XCTestCase {
 
     func testEveryActionKindHasAnActionDefinition() {
-        let registeredKinds = Set(ActionRegistry.all.map(\\.kind))
+        let registeredKinds = Set(ActionRegistry.all.map(\.kind))
         XCTAssertEqual(registeredKinds, Set(ActionKind.allCases))
     }
 
