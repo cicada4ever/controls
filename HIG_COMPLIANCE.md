@@ -1,18 +1,20 @@
-# HIG Compliance Report
+# HIG Compliance — Single-Screen Redesign
 
-| Screen / Element | HIG Page (Date) | System Component | Custom Parts & Why | Number Origins | Tags | Deviations |
-|---|---|---|---|---|---|---|
-| My Controls | `layout`, `lists-and-tables` (2026-12-29) | `NavigationStack`, `List`, `LazyVGrid`, `.searchable` | None | 44pt hit targets (HIG); 12pt/16pt spacing (design decision) | ✔ | None |
-| Control Editor | `sheets`, `forms` (2026-12-29) | `Form`, `Picker`, `Toggle`, Cancel/Done `.toolbar` | None | System-defined | ✔ | None |
-| SF Symbol Picker | `sf-symbols` (2026-12-29) | `ScrollView`, `LazyVGrid`, `Button` | None | 52pt tiles (design decision, ≥44pt HIG) | ✔ | None |
-| Action Library | `lists-and-tables`, `searching` (2026-12-29) | `NavigationStack`, `List`, `.searchable` | None | System-defined | ✔ | None |
-| Control Center Button/Toggle | `controls` (2026-12-29) | `ControlWidgetButton`, `ControlWidgetToggle` | None | System-managed Small/Medium/Large | ✔ | None |
-| Settings | `settings`, `managing-notifications` (2026-12-29) | `Form`, `LabeledContent`, `ShareLink` | None | System-defined | ✔ | None |
+| Screen / element | HIG topic | System component | Design decision | Verification |
+|---|---|---|---|---|
+| Main controls screen | Layout, navigation bars, toolbars, lists | NavigationStack, List, toolbar, searchable | Single destination; settings leading, create trailing | API references checked; visual/device review not run |
+| Toolbar materials | Materials, toolbars | Native SwiftUI toolbar glass rendering | Uses system toolbar treatment; no hand-built glass | Verified against current SwiftUI docs via Context7 |
+| Control rows | Buttons, accessibility | SwiftUI Button, 44pt row actions | Clear edit and run affordances; context menu is secondary | Not visually inspected |
+| Settings | Sheets, settings | NavigationStack, Form, Done toolbar action | Presented from leading toolbar item | Not visually inspected |
+| Introduction | Onboarding, typography, accessibility | SwiftUI layout, system text styles, material | Shown on first launch and when marketing version changes | Not visually inspected |
 
-## System Surfaces
-- **Controls:** Native `ControlWidgetButton` and `ControlWidgetToggle` with `promptsForUserConfiguration()` and `controlWidgetActionHint(_:)`.
-- **Notifications:** `timeSensitive` for user-started timers, `active` default for user-configured notifications; permission requested on user tap in Settings.
+## Platform boundary
 
-## Verification Summary
-- Verified rules (`✔`): 6
-- Unverified runtime items (`◐`): Confirm locked clipboard writes, Apple Music playback toggling, and SwiftData multi-process locking on a physical iPhone.
+Apple's RunSystemShortcutIntent documentation says to use it only with a Button in a widget. It does not provide an API for an app to enumerate or execute arbitrary user-created Shortcuts from its own UI. Controls does not claim this capability. Existing controls continue to execute Controls-owned App Intents.
+
+## Verification
+
+- Source/API review: completed.
+- Build/test/workflow execution: intentionally not run at user request.
+- Simulator/device visual inspection, accessibility audit, landscape and Dynamic Type review: not performed.
+- Liquid Glass is applied through native system toolbar behavior, not by adding glass to content cards or rows.
