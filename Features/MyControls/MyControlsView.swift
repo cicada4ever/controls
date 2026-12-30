@@ -188,8 +188,8 @@ struct MyControlsView: View {
 
     private var deleteDialogTitle: String {
         switch deleteTarget {
-        case .some(.action): "Delete Action?"
-        case .some(.shortcut): "Delete Shortcut Profile?"
+        case .some(.action(_)): "Delete Action?"
+        case .some(.shortcut(_)): "Delete Shortcut Profile?"
         case .none: "Delete?"
         }
     }

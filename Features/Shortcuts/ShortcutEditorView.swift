@@ -120,7 +120,14 @@ struct ShortcutEditorView: View {
 
     private func save() {
         guard canSave else { return }
-        var profile = existing.flatMap { ShortcutStateStore.shared.profile(id: $0.id) } ?? existing ?? ShortcutProfile(name: name)
+        var profile: ShortcutProfile
+        if let storedProfile = existing.flatMap({ ShortcutStateStore.shared.profile(id: $0.id) }) {
+            profile = storedProfile
+        } else if let existing {
+            profile = existing
+        } else {
+            profile = ShortcutProfile(name: name)
+        }
         profile.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         profile.shortcutName = shortcutName.trimmingCharacters(in: .whitespacesAndNewlines)
         profile.token = token
