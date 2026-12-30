@@ -37,6 +37,35 @@ final class ActionExecutorTests: XCTestCase {
     }
 
 
+
+    func testOutputConditionSkipsNonMatchingStep() async {
+        let actions = [
+            ConfiguredAction(kind: .uppercase, parameters: ["text": "hello world"]),
+            ConfiguredAction(
+                kind: .slugify,
+                parameters: ["text": "{{output}}"],
+                runOnlyWhenOutputEquals: "NOT THE PREVIOUS OUTPUT"
+            )
+        ]
+
+        let result = await ActionExecutor.shared.executeSequence(actions, targetState: nil)
+        XCTAssertTrue(result.succeeded)
+        XCTAssertEqual(result.outputValue, "HELLO WORLD")
+    }
+
+    func testLegacyConfiguredActionDecodesWithoutNewConditionField() throws {
+        let legacy = """
+        {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "kind": "copyText",
+            "parameters": {"text": "Saved before output conditions"}
+        }
+        """
+        let decoded = try JSONDecoder().decode(ConfiguredAction.self, from: Data(legacy.utf8))
+        XCTAssertNil(decoded.runOnlyWhenOutputEquals)
+        XCTAssertEqual(decoded.parameters["text"], "Saved before output conditions")
+    }
+
     func testEmailExtractionDeduplicatesAddresses() async {
         let action = ConfiguredAction(
             kind: .extractEmails,
