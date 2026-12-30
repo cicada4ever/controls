@@ -3,7 +3,7 @@ import Foundation
 enum ActionRegistry {
     static let all: [ActionDefinition] = [
         make(.hapticPulse, "Haptic Feedback", "Triggers a short confirmation haptic when the system permits it.", .device, "iphone.radiowaves.left.and.right", support: .conditional, limitation: "Haptics may be suppressed while locked or in extension contexts."),
-        make(.startTimer, "Start Timer", "Starts an app-owned countdown and schedules its completion notification.", .productivity, "timer", limitation: "Uses Controls' timer, not the private timer state in Apple's Clock app.", parameters: [
+        make(.startTimer, "Start Timer", "Starts an app-owned countdown and schedules its completion notification.", .productivity, "timer", support: .conditional, limitation: "Requires notification authorization. Uses Controls' timer, not Apple's Clock timer.", parameters: [
             p("minutes", "Duration (minutes)", "25", "25"),
             p("label", "Label", "Focus", "Focus", required: false)
         ]),
@@ -28,11 +28,11 @@ enum ActionRegistry {
         make(.calculateExpression, "Calculate", "Evaluates a safe arithmetic expression.", .utilities, "plus.forwardslash.minus", parameters: [
             p("expression", "Expression", "(12 + 8) * 4", "12 * 4")
         ]),
-        make(.localNotification, "Send Notification", "Schedules a local notification when notification permission is available.", .automation, "bell.badge", limitation: "Requires notification authorization.", parameters: [
+        make(.localNotification, "Send Notification", "Schedules a local notification when notification permission is available.", .automation, "bell.badge.fill", support: .conditional, limitation: "Requires notification authorization.", parameters: [
             p("title", "Title", "Control Completed", "Control Completed"),
             p("body", "Body", "Output: {{output}}", "Action ran successfully.", required: false)
         ]),
-        make(.openURLScheme, "Validate URL", "Validates and returns a URL for a later foreground handoff.", .automation, "link", support: .foregroundOnly, limitation: "Opening another app requires a supported open intent or foreground handoff.", parameters: [
+        make(.openURLScheme, "Validate URL", "Validates a URL and passes it to the next step without opening another app.", .automation, "link", parameters: [
             p("url", "Target URL", "https://example.com", "")
         ]),
 
@@ -82,9 +82,9 @@ enum ActionRegistry {
         ]),
 
         // Date and identifiers
-        make(.copyCurrentDate, "Copy Current Date", "Copies today's date in ISO yyyy-MM-dd format.", .time, "calendar"),
-        make(.copyCurrentTime, "Copy Current Time", "Copies the current local time in 24-hour format.", .time, "clock"),
-        make(.copyTimestamp, "Copy Date & Time Stamp", "Copies the current ISO-8601 timestamp.", .time, "calendar"),
+        make(.copyCurrentDate, "Copy Current Date", "Copies today's date in ISO yyyy-MM-dd format.", .time, "calendar", support: .conditional, limitation: "Clipboard writes may be restricted while Controls runs in the background."),
+        make(.copyCurrentTime, "Copy Current Time", "Copies the current local time in 24-hour format.", .time, "clock.fill", support: .conditional, limitation: "Clipboard writes may be restricted while Controls runs in the background."),
+        make(.copyTimestamp, "Copy Date & Time Stamp", "Copies the current ISO-8601 timestamp.", .time, "calendar", support: .conditional, limitation: "Clipboard writes may be restricted while Controls runs in the background."),
         make(.generateUUID, "Generate UUID", "Generates a random UUID and makes it available to later steps.", .utilities, "number"),
         make(.daysUntilDate, "Days Until Date", "Calculates whole calendar days from today to a yyyy-MM-dd date.", .time, "calendar", parameters: [
             p("date", "Target Date", "2027-01-01", "")
