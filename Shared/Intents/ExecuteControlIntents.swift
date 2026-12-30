@@ -32,10 +32,15 @@ struct RunCustomButtonIntent: AppIntent {
             }
             return profile.requiresAuthentication
         }
+        let hasDestructiveAction = snapshot.actions.contains { action in
+            if ActionRegistry.definition(for: action.kind).isDestructive {
+                return true
+            }
+            return action.kind == .httpRequest &&
+                (action.parameters["method"] ?? "GET").uppercased() == "DELETE"
+        }
         let needsConfirmation = snapshot.requiresUnlock || shortcutRequiresConfirmation ||
-            (snapshot.confirmDestructive && snapshot.actions.contains {
-                ActionRegistry.definition(for: $0.kind).isDestructive
-            })
+            (snapshot.confirmDestructive && hasDestructiveAction)
         if needsConfirmation {
             try await requestConfirmation()
         }
@@ -82,10 +87,15 @@ struct SetCustomToggleIntent: SetValueIntent {
             }
             return profile.requiresAuthentication
         }
+        let hasDestructiveAction = snapshot.actions.contains { action in
+            if ActionRegistry.definition(for: action.kind).isDestructive {
+                return true
+            }
+            return action.kind == .httpRequest &&
+                (action.parameters["method"] ?? "GET").uppercased() == "DELETE"
+        }
         let needsConfirmation = snapshot.requiresUnlock || shortcutRequiresConfirmation ||
-            (snapshot.confirmDestructive && snapshot.actions.contains {
-                ActionRegistry.definition(for: $0.kind).isDestructive
-            })
+            (snapshot.confirmDestructive && hasDestructiveAction)
         if needsConfirmation {
             try await requestConfirmation()
         }
