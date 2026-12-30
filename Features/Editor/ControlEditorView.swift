@@ -20,7 +20,6 @@ struct ControlEditorView: View {
     @State private var actions: [ConfiguredAction] = []
 
     @State private var activeSheet: EditorSheet?
-    
     @State private var saveErrorMessage: String?
 
     private enum EditorSheet: String, Identifiable {
@@ -217,6 +216,12 @@ struct ControlEditorView: View {
 
     private func save() {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty, !actions.isEmpty else { return }
+
+        let originalSnapshot = existingControl.map { ControlConfigSnapshot(from: $0) }
+        let originalUpdatedAt = existingControl?.updatedAt
+        var insertedControl: ControlConfig?
+
         if let control = existingControl {
             control.name = trimmedName
             control.template = template
@@ -242,13 +247,40 @@ struct ControlEditorView: View {
                 confirmDestructive: confirmDestructive,
                 actions: actions
             )
+            insertedControl = newControl
             modelContext.insert(newControl)
         }
+
         do {
             try modelContext.save()
             onSave()
             dismiss()
         } catch {
+            if let control = existingControl, let snapshot = originalSnapshot {
+                control.name = snapshot.name
+                control.template = snapshot.template
+                control.symbolName = snapshot.symbolName
+                control.offSymbolName = snapshot.offSymbolName
+                control.statusLabel = snapshot.statusLabel
+                control.onLabel = snapshot.onLabel
+                control.offLabel = snapshot.offLabel
+                control.actionHint = snapshot.actionHint
+                control.tint = snapshot.tint
+                control.isOn = snapshot.isOn
+                control.requiresUnlock = snapshot.requiresUnlock
+                control.confirmDestructive = snapshot.confirmDestructive
+                control.lastStatusMessage = snapshot.lastStatusMessage
+                control.lastRunAt = snapshot.lastRunAt
+                control.actions = snapshot.actions
+                if let originalUpdatedAt {
+                    control.updatedAt = originalUpdatedAt
+                }
+            }
+
+            if let insertedControl {
+                modelContext.delete(insertedControl)
+            }
+
             saveErrorMessage = error.localizedDescription
         }
     }
