@@ -20,6 +20,7 @@ final class ControlStoreViewModel {
         return controls.filter {
             $0.name.localizedCaseInsensitiveContains(query)
                 || $0.template.displayName.localizedCaseInsensitiveContains(query)
+                || $0.collectionName.localizedCaseInsensitiveContains(query)
         }
     }
 
@@ -30,6 +31,7 @@ final class ControlStoreViewModel {
     func duplicate(_ source: ControlConfig, in context: ModelContext) {
         let copy = ControlConfig(
             name: "\(source.name) Copy",
+            collectionName: source.collectionName,
             template: source.template,
             symbolName: source.symbolName,
             offSymbolName: source.offSymbolName,
