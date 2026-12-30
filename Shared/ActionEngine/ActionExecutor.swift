@@ -413,8 +413,8 @@ private extension ActionExecutor {
             guard let year = components.year, let month = components.month, let day = components.day else {
                 return ActionExecutionResult(succeeded: false, summary: "Could not read the current date", outputValue: nil)
             }
-            func twoDigits(_ value: Int) -> String { value < 10 ? "0\\(value)" : String(value) }
-            let date = "\\(year)-\\(twoDigits(month))-\\(twoDigits(day))"
+            func twoDigits(_ value: Int) -> String { value < 10 ? "0\(value)" : String(value) }
+            let date = "\(year)-\(twoDigits(month))-\(twoDigits(day))"
             return await writeClipboard(date, summary: "Current date copied")
         case .copyCurrentTime:
             let time = Date.now.formatted(Date.FormatStyle().hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
