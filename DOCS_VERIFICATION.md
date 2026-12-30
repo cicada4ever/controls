@@ -16,9 +16,10 @@
 | `ModelContainer` automatic schema migration | SwiftData | https://developer.apple.com/documentation/swiftdata/modelcontainer | [verified: apple-docs] | SwiftData documents automatic migration when model schemas evolve. The new category field still needs verification against an existing on-device store. |
 | Control placement | HIG / WidgetKit | https://developer.apple.com/design/human-interface-guidelines/controls and https://developer.apple.com/documentation/widgetkit/creating-controls-to-perform-actions-across-the-system | [verified: apple-docs] | Native controls can be placed in Control Center, Lock Screen, and the Action button. The app cannot restrict a ControlWidget to Control Center only. |
 | App Group shared storage | Foundation / SwiftData | Existing project entitlements and App Group constants reviewed | [unverified: compiler] | User categories, action variables, counters, scratchpad and files depend on the existing App Group entitlement. |
+| Cross-process profile locking | Darwin / POSIX | Local advisory lock file in the shared App Group | [unverified: compiler] | `flock` serializes profile read-modify-write transactions across the app and Control Center extension. No compiler or device-level concurrency verification was run. |
 | Clipboard availability in an extension | UIKit | Not independently verified against the current SDK in this session | [unverified] | Classified Conditional because iOS pasteboard privacy behavior can affect background access. |
 | UserNotifications delivery | UserNotifications | Existing notification bridge source reviewed; no device test | [unverified: runtime] | Timer and Shortcut bridge actions require notification authorization and are subject to system delivery behavior. |
-| SHA-256 hashing | CryptoKit | https://developer.apple.com/documentation/cryptokit/sha256 | [verified: apple-docs] | Hashes UTF-8 action input locally; no network request or secret storage. |
+| SHA-256 hashing | CryptoKit | https://developer.apple.com/documentation/cryptokit/hashfunction/hash(data:) | [verified: apple-docs] | Uses the documented `SHA256.hash(data:)` API to hash UTF-8 input locally; no network request or secret storage. |
 
 ## SF Symbols
 
