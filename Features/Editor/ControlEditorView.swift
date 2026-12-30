@@ -242,6 +242,19 @@ struct ControlEditorView: View {
                             Text("Fahrenheit to Celsius").tag("fToC")
                         }
                     }
+                } else if spec.key == "profileID" {
+                    let profiles = ShortcutStateStore.shared.profiles()
+                    Picker(spec.label, selection: parameterBinding(action: action, key: spec.key, defaultValue: spec.defaultValue)) {
+                        Text("Choose a Shortcut Profile").tag("")
+                        ForEach(profiles) { profile in
+                            Text(profile.normalizedName).tag(profile.id.uuidString)
+                        }
+                    }
+                } else if spec.key == "mode" && action.wrappedValue.kind == .triggerShortcutProfile {
+                    Picker(spec.label, selection: parameterBinding(action: action, key: spec.key, defaultValue: spec.defaultValue)) {
+                        Text("Start").tag("start")
+                        Text("Stop").tag("stop")
+                    }
                 } else {
                     TextField(
                         spec.label,
