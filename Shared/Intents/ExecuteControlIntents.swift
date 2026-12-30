@@ -23,7 +23,16 @@ struct RunCustomButtonIntent: AppIntent {
             return .result()
         }
 
-        let needsConfirmation = snapshot.requiresUnlock ||
+        let shortcutRequiresConfirmation = snapshot.actions.contains { action in
+            guard action.kind == .triggerShortcutProfile,
+                  let rawID = action.parameters["profileID"],
+                  let profileID = UUID(uuidString: rawID),
+                  let profile = ShortcutStateStore.shared.profile(id: profileID) else {
+                return false
+            }
+            return profile.requiresAuthentication
+        }
+        let needsConfirmation = snapshot.requiresUnlock || shortcutRequiresConfirmation ||
             (snapshot.confirmDestructive && snapshot.actions.contains {
                 ActionRegistry.definition(for: $0.kind).isDestructive
             })
@@ -64,7 +73,16 @@ struct SetCustomToggleIntent: SetValueIntent {
             return .result()
         }
 
-        let needsConfirmation = snapshot.requiresUnlock ||
+        let shortcutRequiresConfirmation = snapshot.actions.contains { action in
+            guard action.kind == .triggerShortcutProfile,
+                  let rawID = action.parameters["profileID"],
+                  let profileID = UUID(uuidString: rawID),
+                  let profile = ShortcutStateStore.shared.profile(id: profileID) else {
+                return false
+            }
+            return profile.requiresAuthentication
+        }
+        let needsConfirmation = snapshot.requiresUnlock || shortcutRequiresConfirmation ||
             (snapshot.confirmDestructive && snapshot.actions.contains {
                 ActionRegistry.definition(for: $0.kind).isDestructive
             })
