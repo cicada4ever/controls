@@ -95,6 +95,12 @@ enum ActionKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case formatJSON
     case minifyJSON
     case slugify
+    case extractEmails
+    case extractURLs
+    case cleanTrackingParameters
+    case addLineNumbers
+    case markdownBullets
+    case markdownQuote
 
     // Date, time, and identifiers
     case copyCurrentDate
@@ -120,6 +126,7 @@ enum ActionKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case convertTemperature
     case coinFlip
     case rollDice
+    case sha256Hash
     case triggerShortcutProfile
 
     var id: String { rawValue }
