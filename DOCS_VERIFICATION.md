@@ -18,6 +18,7 @@
 | App Group shared storage | Foundation / SwiftData | Existing project entitlements and App Group constants reviewed | [unverified: compiler] | User categories, action variables, counters, scratchpad and files depend on the existing App Group entitlement. |
 | Clipboard availability in an extension | UIKit | Not independently verified against the current SDK in this session | [unverified] | Classified Conditional because iOS pasteboard privacy behavior can affect background access. |
 | UserNotifications delivery | UserNotifications | Existing notification bridge source reviewed; no device test | [unverified: runtime] | Timer and Shortcut bridge actions require notification authorization and are subject to system delivery behavior. |
+| SHA-256 hashing | CryptoKit | https://developer.apple.com/documentation/cryptokit/sha256 | [verified: apple-docs] | Hashes UTF-8 action input locally; no network request or secret storage. |
 
 ## SF Symbols
 
@@ -56,7 +57,7 @@ New symbol names introduced in action metadata:
 - The added non-optional SwiftData `collectionName` field will migrate the existing app-group store automatically. Apple documents automatic migrations, but no existing store was opened and migrated here.
 - Background Control Center actions remain subject to system execution policy and may fail when a required permission, media session, notification authorization, or app group is unavailable.
 - The listed new SF Symbols exist in the specific Xcode 27 SDK. Symbol availability was not compiler-verified.
-- The 50 registered actions represent this implementation tranche only; the remaining ideas in the supplied 450-action blueprint are not yet implemented.
+- The 57 registered actions represent this implementation tranche only; the remaining ideas in the supplied 450-action blueprint are not yet implemented.
 
 ## Compiler and runtime evidence
 
