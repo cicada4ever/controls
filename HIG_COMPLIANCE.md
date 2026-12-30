@@ -5,7 +5,7 @@
 **HIG check date:** 2026-12-31  
 **Reviewer:** Source-level review  
 **✔ verified rule count:** 4  
-**◐ unverified rule count:** 5
+**◐ unverified rule count:** 4
 
 ## Compliance table
 
