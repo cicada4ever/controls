@@ -45,46 +45,46 @@ enum ActionRegistry {
         make(.titleCase, "Make Title Case", "Capitalizes words in the supplied text.", .text, "textformat.abc"),
         make(.trimWhitespace, "Trim Extra Spaces", "Trims edges and collapses repeated whitespace.", .text, "text.alignleft"),
         make(.removeLineBreaks, "Remove Line Breaks", "Combines multiple lines into one paragraph.", .text, "text.alignleft"),
-        make(.sortLines, "Sort Lines A–Z", "Sorts lines alphabetically while retaining their text.", .text, "list.number"),
+        make(.sortLines, "Sort Lines A–Z", "Sorts lines alphabetically while retaining their text.", .text, "list.bullet"),
         make(.removeDuplicateLines, "Remove Duplicate Lines", "Removes duplicate lines while preserving first occurrence order.", .text, "line.3.horizontal.decrease"),
         make(.reverseLines, "Reverse Lines", "Reverses the order of lines.", .text, "arrow.up.arrow.down"),
-        make(.wordCount, "Word Count", "Counts words in the input text.", .text, "text.word.spacing"),
+        make(.wordCount, "Word Count", "Counts words in the input text.", .text, "textformat"),
         make(.characterCount, "Character Count", "Counts characters in the input text.", .text, "number"),
-        make(.findReplace, "Find & Replace", "Replaces every matching phrase with a replacement value.", .text, "text.magnifyingglass", parameters: [
+        make(.findReplace, "Find & Replace", "Replaces every matching phrase with a replacement value.", .text, "magnifyingglass", parameters: [
             p("text", "Input Text", "Text or {{output}}", "{{output}}"),
             p("find", "Find", "Text to find", ""),
             p("replace", "Replace With", "Replacement", "", required: false)
         ]),
         make(.urlEncode, "URL Encode Text", "Percent-encodes text for safe use in a URL component.", .text, "link"),
         make(.urlDecode, "URL Decode Text", "Decodes percent-encoded text.", .text, "link"),
-        make(.base64Encode, "Base64 Encode", "Encodes UTF-8 text as Base64.", .text, "chevron.left.forwardslash.chevron.right"),
-        make(.base64Decode, "Base64 Decode", "Decodes Base64 text as UTF-8.", .text, "chevron.left.forwardslash.chevron.right"),
+        make(.base64Encode, "Base64 Encode", "Encodes UTF-8 text as Base64.", .text, "function"),
+        make(.base64Decode, "Base64 Decode", "Decodes Base64 text as UTF-8.", .text, "function"),
         make(.formatJSON, "Format JSON", "Pretty-prints a valid JSON value.", .text, "curlybraces"),
         make(.minifyJSON, "Minify JSON", "Serializes valid JSON without formatting whitespace.", .text, "curlybraces"),
-        make(.slugify, "Slugify Text", "Creates a lowercase URL-friendly slug.", .text, "character.cursor.ibeam"),
+        make(.slugify, "Slugify Text", "Creates a lowercase URL-friendly slug.", .text, "link"),
         make(.extractEmails, "Extract Email Addresses", "Finds unique email addresses in the supplied text.", .text, "envelope", parameters: [
             p("text", "Input Text", "Text or {{output}}", "{{output}}")
         ]),
         make(.extractURLs, "Extract URLs", "Finds web links in the supplied text.", .text, "link", parameters: [
             p("text", "Input Text", "Text or {{output}}", "{{output}}")
         ]),
-        make(.cleanTrackingParameters, "Clean Tracking Parameters", "Removes common marketing and click-tracking query parameters from a URL.", .text, "link.badge.minus", parameters: [
+        make(.cleanTrackingParameters, "Clean Tracking Parameters", "Removes common marketing and click-tracking query parameters from a URL.", .text, "link", parameters: [
             p("text", "URL", "URL or {{output}}", "{{output}}")
         ]),
-        make(.addLineNumbers, "Add Line Numbers", "Prefixes each input line with its sequence number.", .text, "list.number", parameters: [
+        make(.addLineNumbers, "Add Line Numbers", "Prefixes each input line with its sequence number.", .text, "list.bullet", parameters: [
             p("text", "Input Text", "Text or {{output}}", "{{output}}")
         ]),
         make(.markdownBullets, "Wrap as Bullet List", "Formats each line as a Markdown bullet.", .text, "list.bullet", parameters: [
             p("text", "Input Text", "Text or {{output}}", "{{output}}")
         ]),
-        make(.markdownQuote, "Wrap as Quote", "Formats each line as a Markdown block quote.", .text, "text.quote", parameters: [
+        make(.markdownQuote, "Wrap as Quote", "Formats each line as a Markdown block quote.", .text, "textformat", parameters: [
             p("text", "Input Text", "Text or {{output}}", "{{output}}")
         ]),
 
         // Date and identifiers
         make(.copyCurrentDate, "Copy Current Date", "Copies today's date in ISO yyyy-MM-dd format.", .time, "calendar"),
         make(.copyCurrentTime, "Copy Current Time", "Copies the current local time in 24-hour format.", .time, "clock"),
-        make(.copyTimestamp, "Copy Date & Time Stamp", "Copies the current ISO-8601 timestamp.", .time, "calendar.badge.clock"),
+        make(.copyTimestamp, "Copy Date & Time Stamp", "Copies the current ISO-8601 timestamp.", .time, "calendar"),
         make(.generateUUID, "Generate UUID", "Generates a random UUID and makes it available to later steps.", .utilities, "number"),
         make(.daysUntilDate, "Days Until Date", "Calculates whole calendar days from today to a yyyy-MM-dd date.", .time, "calendar", parameters: [
             p("date", "Target Date", "2027-01-01", "")
@@ -103,11 +103,11 @@ enum ActionRegistry {
             p("name", "Counter Name", "Steps", "Counter"),
             p("amount", "Increment By", "1", "1")
         ]),
-        make(.setVariable, "Set Variable", "Stores a value in a named slot shared by Controls actions.", .logic, "equal.square", parameters: [
+        make(.setVariable, "Set Variable", "Stores a value in a named slot shared by Controls actions.", .logic, "function", parameters: [
             p("name", "Variable Name", "status", "value"),
             p("value", "Value", "Value or {{output}}", "")
         ]),
-        make(.getVariable, "Get Variable", "Returns a saved shared variable for the next action.", .logic, "arrow.down.doc", parameters: [
+        make(.getVariable, "Get Variable", "Returns a saved shared variable for the next action.", .logic, "doc.text", parameters: [
             p("name", "Variable Name", "status", "value")
         ]),
         make(.toggleBooleanFlag, "Toggle Boolean Flag", "Flips a named true/false flag in shared Controls storage.", .logic, "switch.2", parameters: [
