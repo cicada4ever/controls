@@ -45,7 +45,7 @@ final class ActionExecutorTests: XCTestCase {
 
         let result = await ActionExecutor.shared.executeSequence([action], targetState: nil)
         XCTAssertTrue(result.succeeded)
-        XCTAssertEqual(result.outputValue, "a@example.com\\nb@example.org")
+        XCTAssertEqual(result.outputValue, "a@example.com\nb@example.org")
     }
 
     func testTrackingParameterCleanupPreservesUsefulQueryItems() async {
