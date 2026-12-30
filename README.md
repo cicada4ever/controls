@@ -40,8 +40,8 @@ Text transforms default to the previous step's output, making sequences such as 
 
 Create user-defined categories, assign a system color tag, and organize saved controls into those collections. The main Controls list is searchable across control names, types, and category names.
 
-- Saved controls and their action sequences are persisted with SwiftData in the shared App Group store.
-- Category definitions, variables, counters, scratchpad content, and timer state use the App Group UserDefaults store. Shortcut profile read-modify-write transactions are serialized between the app and Control Center extension with a shared App Group lock file. Each step can also be gated by an exact match against the previous step's output.
+- Saved controls and their action sequences are persisted with SwiftData in the shared App Group store. If an existing action payload cannot be decoded, Controls preserves the original bytes and blocks editing saves for that control instead of replacing the sequence with an empty list.
+- Category definitions, variables, counters, scratchpad content, and timer state use the App Group UserDefaults store. Malformed category data is preserved rather than silently reset. Shortcut profile read-modify-write transactions are serialized between the app and Control Center extension with a shared App Group lock file. Each step can also be gated by an exact match against the previous step's output.
 - Text files created by actions live in the app's shared `ActionFiles` directory.
 
 ## Control Center and execution
