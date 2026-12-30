@@ -89,7 +89,7 @@ struct SelectShortcutControlIntent: ControlConfigurationIntent {
 struct RunShortcutButtonIntent: AppIntent {
     static let title: LocalizedStringResource = "Run Shortcut Control"
     static let description = IntentDescription("Triggers the selected Controls shortcut profile from Control Center.")
-    static let openAppWhenRun = false
+    static let supportedModes: IntentModes = [.background]
 
     @Parameter(title: "Shortcut Profile")
     var profile: ShortcutProfileEntity
@@ -119,7 +119,7 @@ struct RunShortcutButtonIntent: AppIntent {
 struct SetShortcutToggleIntent: SetValueIntent {
     static let title: LocalizedStringResource = "Toggle Shortcut Control"
     static let description = IntentDescription("Starts or stops the selected Controls shortcut profile.")
-    static let openAppWhenRun = false
+    static let supportedModes: IntentModes = [.background]
 
     @Parameter(title: "State")
     var value: Bool
@@ -154,7 +154,7 @@ struct SetShortcutToggleIntent: SetValueIntent {
 struct TriggerShortcutProfileIntent: AppIntent {
     static let title: LocalizedStringResource = "Trigger Shortcut Profile"
     static let description = IntentDescription("Starts or stops a Controls shortcut profile without opening the app.")
-    static let openAppWhenRun = false
+    static let supportedModes: IntentModes = [.background]
 
     @Parameter(title: "Shortcut Profile")
     var profile: ShortcutProfileEntity
@@ -192,7 +192,7 @@ struct TriggerShortcutProfileIntent: AppIntent {
 struct SetShortcutStateIntent: AppIntent {
     static let title: LocalizedStringResource = "Set Shortcut Control State"
     static let description = IntentDescription("Updates the live state, title, and status text of a Controls shortcut control.")
-    static let openAppWhenRun = false
+    static let supportedModes: IntentModes = [.background]
 
     @Parameter(title: "Shortcut Profile")
     var profile: ShortcutProfileEntity
@@ -235,7 +235,7 @@ struct SetShortcutStateIntent: AppIntent {
 struct GetShortcutStateIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Shortcut Control State"
     static let description = IntentDescription("Returns the current state of a Controls shortcut profile.")
-    static let openAppWhenRun = false
+    static let supportedModes: IntentModes = [.background]
 
     @Parameter(title: "Shortcut Profile")
     var profile: ShortcutProfileEntity
@@ -254,7 +254,7 @@ struct GetShortcutStateIntent: AppIntent {
 struct ResetShortcutStateIntent: AppIntent {
     static let title: LocalizedStringResource = "Reset Shortcut Control State"
     static let description = IntentDescription("Returns a Controls shortcut control to its ready state.")
-    static let openAppWhenRun = false
+    static let supportedModes: IntentModes = [.background]
 
     @Parameter(title: "Shortcut Profile")
     var profile: ShortcutProfileEntity
