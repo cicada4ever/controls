@@ -4,7 +4,7 @@ import WidgetKit
 
 struct RunCustomButtonIntent: AppIntent {
     static let title: LocalizedStringResource = "Run Custom Button Control"
-    static let openAppWhenRun: Bool = false
+    static let supportedModes: IntentModes = [.background]
 
     @Parameter(title: "Control ID")
     var controlID: String
@@ -40,7 +40,7 @@ struct RunCustomButtonIntent: AppIntent {
 
 struct SetCustomToggleIntent: SetValueIntent {
     static let title: LocalizedStringResource = "Toggle Custom Control"
-    static let openAppWhenRun: Bool = false
+    static let supportedModes: IntentModes = [.background]
 
     @Parameter(title: "State")
     var value: Bool
