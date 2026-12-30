@@ -207,11 +207,16 @@ struct ShortcutProfile: Codable, Identifiable, Hashable, Sendable {
         switch sizeMode {
         case .detailed:
             switch state {
-            case .idle: shortcutName.isEmpty ? String(localized: "Tap to run") : "\(String(localized: "Run")) \(shortcutName)"
-            case .running: String(localized: "Shortcut in progress")
-            case .success: String(localized: "Shortcut completed")
-            case .failure: String(localized: "Check Shortcuts automation")
-            case .custom: state.displayName
+            case .idle:
+                return shortcutName.isEmpty ? String(localized: "Tap to run") : "\(String(localized: "Run")) \(shortcutName)"
+            case .running:
+                return String(localized: "Shortcut in progress")
+            case .success:
+                return String(localized: "Shortcut completed")
+            case .failure:
+                return String(localized: "Check Shortcuts automation")
+            case .custom:
+                return state.displayName
             }
         default:
             return compactValueText
