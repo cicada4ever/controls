@@ -248,7 +248,7 @@ actor ActionExecutor {
             do {
                 _ = try JSONSerialization.jsonObject(with: bodyData, options: [.fragmentsAllowed])
             } catch {
-                return ActionExecutionResult(succeeded: false, summary: "POST body must contain valid JSON", outputValue: nil)
+                return ActionExecutionResult(succeeded: false, summary: "Request body must contain valid JSON", outputValue: nil)
             }
             request.httpBody = bodyData
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
