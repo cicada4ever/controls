@@ -11,7 +11,6 @@ enum ActionCategory: String, Codable, CaseIterable, Identifiable, Sendable {
     case time
     case utilities
     case logic
-    case security
     case automation
 
     var id: String { rawValue }
@@ -28,7 +27,6 @@ enum ActionCategory: String, Codable, CaseIterable, Identifiable, Sendable {
         case .time: String(localized: "Time")
         case .utilities: String(localized: "Utilities")
         case .logic: String(localized: "Logic")
-        case .security: String(localized: "Security")
         case .automation: String(localized: "Automation")
         }
     }
@@ -45,7 +43,6 @@ enum ActionCategory: String, Codable, CaseIterable, Identifiable, Sendable {
         case .time: "clock"
         case .utilities: "function"
         case .logic: "arrow.triangle.branch"
-        case .security: "lock.shield"
         case .automation: "gearshape.2"
         }
     }
