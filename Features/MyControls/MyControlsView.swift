@@ -379,7 +379,6 @@ private struct ControlListRow<ActionContent: View, MenuContent: View>: View {
                         .font(.title3)
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(tint)
-                        .symbolEffect(.replace)
                         .frame(width: 30)
 
                     VStack(alignment: .leading, spacing: 3) {
