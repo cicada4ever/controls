@@ -409,7 +409,7 @@ private extension ActionExecutor {
             let words = folded.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
             return textResult(words.joined(separator: "-"), label: "Slug created")
         case .extractEmails:
-            let pattern = #"[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}"#
+            let pattern = #"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}"#
             guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
                 return ActionExecutionResult(succeeded: false, summary: "Could not prepare email matcher", outputValue: nil)
             }
@@ -420,9 +420,9 @@ private extension ActionExecutor {
                 let email = String(input[range])
                 return seen.insert(email.lowercased()).inserted ? email : nil
             }
-            return textResult(values.joined(separator: "\n"), label: "Extracted \\(values.count) email address(es)")
+            return textResult(values.joined(separator: "\n"), label: "Extracted \(values.count) email address(es)")
         case .extractURLs:
-            let pattern = #"https?://[^\\s<>()]+"#
+            let pattern = #"https?://[^\s<>()]+"#
             guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
                 return ActionExecutionResult(succeeded: false, summary: "Could not prepare URL matcher", outputValue: nil)
             }
@@ -430,10 +430,10 @@ private extension ActionExecutor {
             var seen = Set<String>()
             let values = regex.matches(in: input, range: range).compactMap { match -> String? in
                 guard let range = Range(match.range, in: input) else { return nil }
-                let url = String(input[range]).trimmingCharacters(in: CharacterSet(charactersIn: ".,;!?)\\\"'"))
+                let url = String(input[range]).trimmingCharacters(in: CharacterSet(charactersIn: ".,;!?)\\"'"))
                 return seen.insert(url).inserted ? url : nil
             }
-            return textResult(values.joined(separator: "\n"), label: "Extracted \\(values.count) URL(s)")
+            return textResult(values.joined(separator: "\n"), label: "Extracted \(values.count) URL(s)")
         case .cleanTrackingParameters:
             guard let url = URL(string: input),
                   var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
@@ -456,14 +456,14 @@ private extension ActionExecutor {
             return textResult(cleanedURL, label: "Tracking parameters removed")
         case .addLineNumbers:
             let lines = input.components(separatedBy: .newlines)
-            let numbered = lines.enumerated().map { index, line in "\\(index + 1). \\(line)" }
+            let numbered = lines.enumerated().map { index, line in "\(index + 1). \(line)" }
             return textResult(numbered.joined(separator: "\n"), label: "Line numbers added")
         case .markdownBullets:
             let lines = input.components(separatedBy: .newlines)
-            return textResult(lines.map { $0.isEmpty ? "" : "- \\($0)" }.joined(separator: "\n"), label: "Markdown bullets added")
+            return textResult(lines.map { $0.isEmpty ? "" : "- \($0)" }.joined(separator: "\n"), label: "Markdown bullets added")
         case .markdownQuote:
             let lines = input.components(separatedBy: .newlines)
-            return textResult(lines.map { $0.isEmpty ? ">" : "> \\($0)" }.joined(separator: "\n"), label: "Markdown quote added")
+            return textResult(lines.map { $0.isEmpty ? ">" : "> \($0)" }.joined(separator: "\n"), label: "Markdown quote added")
 
         case .copyCurrentDate:
             let components = Calendar.current.dateComponents([.year, .month, .day], from: .now)
