@@ -20,7 +20,7 @@ Current native actions include:
 - **Logic:** Set Variable, Get Variable, Increment Counter, Toggle Boolean Flag.
 - **Automation:** Send Notification, Validate URL, Run Shortcut Profile.
 
-This is the first implementation tranche from the supplied 450-action catalog. Email/URL extraction uses local text processing, tracking cleanup only edits URL query items, and SHA-256 hashing uses CryptoKit. It does **not** claim that all 450 ideas are implemented yet. Restricted system controls, screenshot capture, screen recording, settings radios, HealthKit, EventKit, HomeKit, Live Activities, and other device-specific actions still need their own supported implementation or Apple Shortcuts bridge.
+This is the first implementation tranche from the supplied 450-action catalog. Email/URL extraction uses local text processing, tracking cleanup only edits URL query items, and SHA-256 hashing uses CryptoKit. It does **not** claim that all 450 ideas are implemented yet. Restricted system controls, screenshot capture, screen recording, settings radios, HealthKit, EventKit, HomeKit, Live Activities, general If/Else block UI, repeat/loop blocks, nested saved flows, and other device-specific actions still need their own supported implementation or Apple Shortcuts bridge.
 
 ## Building sequences
 
@@ -30,7 +30,7 @@ A Control can contain multiple ordered actions. The editor supports:
 - Searching the action library and filtering by category.
 - Parameterized actions with required-field validation.
 - Passing the previous step's result with `{{output}}`.
-- Conditional steps for a toggle's Turning On and Turning Off states.
+- Conditional steps for a toggle's Turning On and Turning Off states, plus exact-match conditions against the previous step's output.
 - Shared variables, counters, and a persistent scratchpad.
 - A configurable Control Center button or toggle, symbol, labels, tint, and confirmation options.
 
@@ -41,7 +41,7 @@ Text transforms default to the previous step's output, making sequences such as 
 Create user-defined categories, assign a system color tag, and organize saved controls into those collections. The main Controls list is searchable across control names, types, and category names.
 
 - Saved controls and their action sequences are persisted with SwiftData in the shared App Group store.
-- Category definitions, variables, counters, scratchpad content, and timer state use the App Group UserDefaults store. Shortcut profile read-modify-write transactions are serialized between the app and Control Center extension with a shared App Group lock file.
+- Category definitions, variables, counters, scratchpad content, and timer state use the App Group UserDefaults store. Shortcut profile read-modify-write transactions are serialized between the app and Control Center extension with a shared App Group lock file. Each step can also be gated by an exact match against the previous step's output.
 - Text files created by actions live in the app's shared `ActionFiles` directory.
 
 ## Control Center and execution
