@@ -233,7 +233,7 @@ struct MyControlsView: View {
                         .font(.title3)
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(profile.activeTint.systemColor)
-                        .symbolEffect(.replace, value: profile.state)
+                        .symbolEffect(.replace)
                         .frame(width: 30)
 
                     VStack(alignment: .leading, spacing: 3) {
