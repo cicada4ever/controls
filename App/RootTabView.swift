@@ -6,7 +6,10 @@ struct RootTabView: View {
     @State private var isShowingIntroduction = false
 
     private var currentVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let info = Bundle.main.infoDictionary ?? [:]
+        let marketingVersion = info["CFBundleShortVersionString"] as? String ?? "1.0"
+        let buildVersion = info["CFBundleVersion"] as? String ?? marketingVersion
+        return "\(marketingVersion) (\(buildVersion))"
     }
 
     var body: some View {
