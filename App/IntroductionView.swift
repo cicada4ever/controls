@@ -37,12 +37,6 @@ struct IntroductionView: View {
                     .frame(maxWidth: 380, alignment: .leading)
                     .padding(.vertical, 8)
 
-                    Text("Controls uses Apple's supported system APIs. It does not run arbitrary Shortcuts from your library.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: 340)
-                        .padding(.bottom, 24)
                 }
                 .frame(maxWidth: 520)
                 .frame(maxWidth: .infinity)
