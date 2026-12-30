@@ -161,17 +161,20 @@ struct ConfiguredAction: Identifiable, Codable, Hashable, Sendable {
     var kind: ActionKind
     var parameters: [String: String]
     var runOnlyWhenStateMatches: Bool?
+    var runOnlyWhenOutputEquals: String?
 
     init(
         id: UUID = UUID(),
         kind: ActionKind,
         parameters: [String: String] = [:],
-        runOnlyWhenStateMatches: Bool? = nil
+        runOnlyWhenStateMatches: Bool? = nil,
+        runOnlyWhenOutputEquals: String? = nil
     ) {
         self.id = id
         self.kind = kind
         self.parameters = parameters
         self.runOnlyWhenStateMatches = runOnlyWhenStateMatches
+        self.runOnlyWhenOutputEquals = runOnlyWhenOutputEquals
     }
 }
 
