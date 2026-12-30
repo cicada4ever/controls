@@ -19,6 +19,8 @@ struct ControlEditorView: View {
     @State private var requiresUnlock: Bool = false
     @State private var confirmDestructive: Bool = false
     @State private var actions: [ConfiguredAction] = []
+    @State private var actionSearchText = ""
+    @State private var actionCategoryFilter = "all"
 
     @State private var activeSheet: EditorSheet?
     @State private var saveErrorMessage: String?
@@ -210,31 +212,109 @@ struct ControlEditorView: View {
         .padding(.vertical, 4)
     }
 
+    private var filteredActionGroups: [(ActionCategory, [ActionDefinition])] {
+        ActionRegistry.groupedByCategory().compactMap { category, definitions in
+            guard actionCategoryFilter == "all" || actionCategoryFilter == category.rawValue else {
+                return nil
+            }
+            let query = actionSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let matches = definitions.filter { definition in
+                query.isEmpty ||
+                    definition.title.localizedCaseInsensitiveContains(query) ||
+                    definition.summary.localizedCaseInsensitiveContains(query) ||
+                    definition.category.displayName.localizedCaseInsensitiveContains(query)
+            }
+            return matches.isEmpty ? nil : (category, matches)
+        }
+    }
+
     private var addActionSheet: some View {
         NavigationStack {
             List {
-                ForEach(ActionRegistry.groupedByCategory(), id: \.0) { category, items in
-                    Section(category.displayName) {
-                        ForEach(items) { def in
-                            Button {
-                                var defaults: [String: String] = [:]
-                                for p in def.parameters { defaults[p.key] = p.defaultValue }
-                                actions.append(ConfiguredAction(kind: def.kind, parameters: defaults))
-                                activeSheet = nil
-                            } label: {
-                                Label(def.title, systemImage: def.systemImage)
-                            }
+                Section {
+                    Picker("Category", selection: $actionCategoryFilter) {
+                        Text("All Actions").tag("all")
+                        ForEach(ActionCategory.allCases) { category in
+                            Label(category.displayName, systemImage: category.systemImage)
+                                .tag(category.rawValue)
                         }
                     }
+                    .pickerStyle(.menu)
+                }
+
+                ForEach(filteredActionGroups, id: \.0) { category, items in
+                    Section {
+                        ForEach(items) { definition in
+                            Button {
+                                let defaults = Dictionary(
+                                    uniqueKeysWithValues: definition.parameters.map { ($0.key, $0.defaultValue) }
+                                )
+                                actions.append(ConfiguredAction(kind: definition.kind, parameters: defaults))
+                                actionSearchText = ""
+                                activeSheet = nil
+                            } label: {
+                                HStack(alignment: .top, spacing: 12) {
+                                    Image(systemName: definition.systemImage)
+                                        .font(.title3)
+                                        .foregroundStyle(categoryTint(category))
+                                        .frame(width: 28)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(definition.title)
+                                            .foregroundStyle(.primary)
+                                        Text(definition.summary)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(2)
+                                    }
+                                    Spacer(minLength: 8)
+                                    Text(definition.backgroundSupport.badgeText)
+                                        .font(.caption2.weight(.medium))
+                                        .foregroundStyle(.secondary)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 4)
+                                        .background(.quaternary, in: Capsule())
+                                }
+                                .contentShape(Rectangle())
+                                .padding(.vertical, 3)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    } header: {
+                        Label(category.displayName, systemImage: category.systemImage)
+                            .foregroundStyle(categoryTint(category))
+                    }
+                }
+
+                if filteredActionGroups.isEmpty {
+                    ContentUnavailableView.search(text: actionSearchText)
                 }
             }
-            .navigationTitle("Add Action")
+            .searchable(text: $actionSearchText, prompt: "Search actions")
+            .navigationTitle("Action Library")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { activeSheet = nil }
                 }
             }
+        }
+    }
+
+    private func categoryTint(_ category: ActionCategory) -> Color {
+        switch category {
+        case .device: .blue
+        case .productivity: .orange
+        case .clipboard: .teal
+        case .text: .purple
+        case .files: .brown
+        case .media: .pink
+        case .network: .cyan
+        case .time: .indigo
+        case .calendar: .red
+        case .utilities: .mint
+        case .logic: .green
+        case .security: .gray
+        case .automation: .accentColor
         }
     }
 
