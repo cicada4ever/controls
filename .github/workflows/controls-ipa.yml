@@ -42,6 +42,10 @@ jobs:
             echo "Invalid tag '$TAG'. Use a version such as v1.0 or v1.0.0."
             exit 1
           fi
+          if ! git check-ref-format "refs/tags/$TAG"; then
+            echo "Invalid Git tag name '$TAG'."
+            exit 1
+          fi
           existing_tag="$(git ls-remote --tags origin "refs/tags/$TAG")"
           if [[ -n "$existing_tag" ]]; then
             echo "Tag '$TAG' already exists. Choose a new version."
@@ -62,7 +66,8 @@ jobs:
             App/ControlCenterBuilder.entitlements \
             ControlsExtension/Info.plist \
             ControlsExtension/ControlsExtension.entitlements
-          git diff --check
+          git show --check --oneline HEAD
+          find App ControlsExtension Features Shared Tests -name '*.swift' -print0 | xargs -0 xcrun swiftc -frontend -parse
           xcodebuild -list -project ControlCenterBuilder.xcodeproj
 
       - name: Build iOS archive
