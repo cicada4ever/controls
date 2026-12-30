@@ -3,12 +3,14 @@ import SwiftUI
 
 struct MyControlsView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Query(sort: \ControlConfig.updatedAt, order: .reverse) private var controls: [ControlConfig]
 
     @Bindable var viewModel: ControlStoreViewModel
     @State private var controlToDelete: ControlConfig?
     @State private var activeSheet: ControlSheet?
+    @State private var kindFilter: ControlKindFilter = .all
+    @Namespace private var glassNamespace
 
     private enum ControlSheet: Identifiable {
         case settings
@@ -24,26 +26,46 @@ struct MyControlsView: View {
         }
     }
 
+    private enum ControlKindFilter: String, CaseIterable, Identifiable {
+        case all
+        case buttons
+        case toggles
+
+        var id: String { rawValue }
+
+        var displayName: String {
+            switch self {
+            case .all: String(localized: "All")
+            case .buttons: String(localized: "Buttons")
+            case .toggles: String(localized: "Toggles")
+            }
+        }
+    }
+
     private var filtered: [ControlConfig] {
-        viewModel.filteredControls(controls)
+        viewModel.filteredControls(controls).filter { control in
+            switch kindFilter {
+            case .all: true
+            case .buttons: control.template == .button
+            case .toggles: control.template == .toggle
+            }
+        }
+    }
+
+    private var pinnedControls: [ControlConfig] {
+        Array(controls.prefix(4))
     }
 
     var body: some View {
         NavigationStack {
             Group {
                 if controls.isEmpty {
-                    ContentUnavailableView {
-                        Label("Your controls", systemImage: "switch.2")
-                    } description: {
-                        Text("Your saved controls will appear here. Tap + to create a button or toggle, then add it to Control Center.")
-                    }
-                } else if verticalSizeClass == .compact {
-                    landscapeGrid
+                    emptyState
                 } else {
-                    portraitList
+                    controlsContent
                 }
             }
-            .navigationTitle("Controls")
+            .navigationTitle(String(localized: "Controls"))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -51,21 +73,22 @@ struct MyControlsView: View {
                     } label: {
                         Image(systemName: "gearshape")
                     }
-                    .accessibilityLabel("Settings")
+                    .accessibilityLabel(String(localized: "Settings"))
                 }
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         activeSheet = .create
                     } label: {
                         Image(systemName: "plus")
                     }
-                    .accessibilityLabel("Create Control")
+                    .accessibilityLabel(String(localized: "Create Control"))
                 }
             }
             .sheet(item: $activeSheet) { sheet in
                 switch sheet {
                 case .settings:
-                    SettingsView(viewModel: viewModel)
+                    SettingsView(viewModel: viewModel, shortcutViewModel: nil)
                 case .create:
                     ControlEditorView(existingControl: nil) {
                         viewModel.reloadControlCenter()
@@ -77,7 +100,7 @@ struct MyControlsView: View {
                 }
             }
             .confirmationDialog(
-                "Delete Control?",
+                String(localized: "Delete Control?"),
                 isPresented: Binding(
                     get: { controlToDelete != nil },
                     set: { if !$0 { controlToDelete = nil } }
@@ -85,54 +108,159 @@ struct MyControlsView: View {
                 titleVisibility: .visible
             ) {
                 if let target = controlToDelete {
-                    Button("Delete", role: .destructive) {
+                    Button(String(localized: "Delete"), role: .destructive) {
                         viewModel.delete(target, in: modelContext)
                         controlToDelete = nil
                     }
                 }
-                Button("Cancel", role: .cancel) { controlToDelete = nil }
+                Button(String(localized: "Cancel"), role: .cancel) { controlToDelete = nil }
             } message: {
-                Text("Any Control Center instance pointing to this control will need to be reconfigured.")
+                Text(String(localized: "Any Control Center instance pointing to this control will need to be reconfigured."))
             }
         }
     }
 
-    private var portraitList: some View {
-        List {
-            ForEach(filtered) { control in
-                controlRow(control)
-            }
-        }
-        .searchable(text: $viewModel.searchText, prompt: "Find a control")
-        .overlay {
-            if filtered.isEmpty && !viewModel.searchText.isEmpty {
-                ContentUnavailableView.search(text: viewModel.searchText)
-            }
+    private var emptyState: some View {
+        ContentUnavailableView {
+            Label(String(localized: "Your controls"), systemImage: "switch.2")
+        } description: {
+            Text(String(localized: "Create a button or toggle, run it here, and add it to Control Center. You can also connect Apple Shortcuts on the Shortcuts tab."))
+        } actions: {
+            Button(String(localized: "Create Control")) { activeSheet = .create }
+                .buttonStyle(.glassProminent)
         }
     }
 
-    private var landscapeGrid: some View {
+    private var controlsContent: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 12)], spacing: 12) {
-                ForEach(filtered) { control in
-                    controlRow(control)
-                        .padding(.vertical, 6)
+            VStack(alignment: .leading, spacing: 22) {
+                pinnedStrip
+
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text(String(localized: "All Controls"))
+                            .font(.headline)
+                        Spacer()
+                        Picker(String(localized: "Filter"), selection: $kindFilter) {
+                            ForEach(ControlKindFilter.allCases) { filter in
+                                Text(filter.displayName).tag(filter)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .frame(maxWidth: 250)
+                    }
+
+                    if horizontalSizeClass == .regular {
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 300), spacing: 12)],
+                            spacing: 12
+                        ) {
+                            ForEach(filtered) { control in
+                                controlRow(control)
+                            }
+                        }
+                    } else {
+                        LazyVStack(spacing: 10) {
+                            ForEach(filtered) { control in
+                                controlRow(control)
+                            }
+                        }
+                    }
+
+                    if filtered.isEmpty && !viewModel.searchText.isEmpty {
+                        ContentUnavailableView.search(text: viewModel.searchText)
+                    }
                 }
             }
-            .padding()
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .frame(maxWidth: 900)
+            .frame(maxWidth: .infinity)
         }
-        .searchable(text: $viewModel.searchText, prompt: "Find a control")
-        .overlay {
-            if filtered.isEmpty && !viewModel.searchText.isEmpty {
-                ContentUnavailableView.search(text: viewModel.searchText)
+        .searchable(text: $viewModel.searchText, prompt: String(localized: "Find a control"))
+    }
+
+    /// Primary interactive layer: real Liquid Glass tiles that blend and morph
+    /// inside a single GlassEffectContainer.
+    private var pinnedStrip: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(String(localized: "Pinned"))
+                .font(.headline)
+            ScrollView(.horizontal, showsIndicators: false) {
+                GlassEffectContainer(spacing: 12) {
+                    HStack(spacing: 14) {
+                        ForEach(pinnedControls) { control in
+                            pinnedTile(control)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+            .scrollClipDisabled()
+        }
+    }
+
+    private func pinnedTile(_ control: ControlConfig) -> some View {
+        let icon = activeSymbol(for: control)
+        let isRunning = viewModel.isRunning(control)
+        return Button {
+            Task { await viewModel.runNow(control, in: modelContext) }
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Image(systemName: icon)
+                        .font(.title2.weight(.semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(control.tint.systemColor)
+                    Spacer()
+                    if isRunning {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else if control.template == .toggle {
+                        Image(systemName: control.isOn ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(control.isOn ? control.tint.systemColor : .secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+                Text(control.name)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                Text(control.template == .toggle
+                     ? (control.isOn ? control.onLabel : control.offLabel)
+                     : (control.statusLabel.isEmpty ? control.template.displayName : control.statusLabel))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .padding(14)
+            .frame(width: 152, height: 128, alignment: .topLeading)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(LiquidGlassMaterial.interactive, in: .rect(cornerRadius: 22))
+        .glassEffectID(control.id, in: glassNamespace)
+        .disabled(isRunning)
+        .contextMenu {
+            Button(String(localized: "Edit"), systemImage: "pencil") { activeSheet = .edit(control) }
+            Button(String(localized: "Duplicate"), systemImage: "plus.square.on.square") {
+                viewModel.duplicate(control, in: modelContext)
+            }
+            Button(String(localized: "Delete"), systemImage: "trash", role: .destructive) {
+                controlToDelete = control
             }
         }
+        .accessibilityLabel("\(String(localized: "Run")) \(control.name)")
+    }
+
+    private func activeSymbol(for control: ControlConfig) -> String {
+        control.template == .toggle
+            ? (control.isOn ? control.symbolName : control.offSymbolName)
+            : control.symbolName
     }
 
     private func controlRow(_ control: ControlConfig) -> some View {
-        let icon = control.template == .toggle
-            ? (control.isOn ? control.symbolName : control.offSymbolName)
-            : control.symbolName
+        let icon = activeSymbol(for: control)
         let isRunning = viewModel.isRunning(control)
 
         return HStack(spacing: 12) {
@@ -142,8 +270,10 @@ struct MyControlsView: View {
                 HStack(spacing: 12) {
                     Image(systemName: icon)
                         .font(.title3)
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(control.tint.systemColor)
                         .frame(width: 44, height: 44)
-                        .background(.quaternary, in: Circle())
+                        .background(control.tint.systemColor.opacity(0.14), in: Circle())
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 3) {
@@ -154,7 +284,7 @@ struct MyControlsView: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         if isRunning {
-                            Label("Running", systemImage: "arrow.triangle.2.circlepath")
+                            Label(String(localized: "Running"), systemImage: "arrow.triangle.2.circlepath")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         } else if !control.lastStatusMessage.isEmpty {
@@ -169,7 +299,7 @@ struct MyControlsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Opens this control's settings")
+            .accessibilityHint(String(localized: "Opens this control's settings"))
 
             Button {
                 Task { await viewModel.runNow(control, in: modelContext) }
@@ -187,16 +317,21 @@ struct MyControlsView: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.glass)
             .disabled(isRunning)
-            .accessibilityLabel(isRunning ? "Running \(control.name)" : "Run \(control.name)")
+            .accessibilityLabel(isRunning
+                ? "\(String(localized: "Running")) \(control.name)"
+                : "\(String(localized: "Run")) \(control.name)")
         }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 12)
+        .background(.regularMaterial, in: .rect(cornerRadius: 18, style: .continuous))
         .contextMenu {
-            Button("Edit", systemImage: "pencil") { activeSheet = .edit(control) }
-            Button("Duplicate", systemImage: "plus.square.on.square") {
+            Button(String(localized: "Edit"), systemImage: "pencil") { activeSheet = .edit(control) }
+            Button(String(localized: "Duplicate"), systemImage: "plus.square.on.square") {
                 viewModel.duplicate(control, in: modelContext)
             }
-            Button("Delete", systemImage: "trash", role: .destructive) {
+            Button(String(localized: "Delete"), systemImage: "trash", role: .destructive) {
                 controlToDelete = control
             }
         }

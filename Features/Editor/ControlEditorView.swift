@@ -15,6 +15,7 @@ struct ControlEditorView: View {
     @State private var statusLabel: String = ""
     @State private var onLabel: String = "On"
     @State private var offLabel: String = "Off"
+    @State private var tint: ControlTintOption = .accent
     @State private var requiresUnlock: Bool = false
     @State private var confirmDestructive: Bool = false
     @State private var actions: [ConfiguredAction] = []
@@ -32,6 +33,12 @@ struct ControlEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Preview") {
+                    previewTile
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .listRowBackground(Color.clear)
+                }
+
                 Section("Template") {
                     Picker("Type", selection: $template) {
                         ForEach(ControlTemplateKind.allCases) { kind in
@@ -49,6 +56,10 @@ struct ControlEditorView: View {
                     } label: {
                         LabeledContent(template == .toggle ? "On Symbol" : "Symbol") {
                             Image(systemName: symbolName)
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(tint.systemColor)
+                                .padding(6)
+                                .glassEffect(LiquidGlassMaterial.regular, in: .rect(cornerRadius: 10))
                         }
                     }
 
@@ -60,10 +71,24 @@ struct ControlEditorView: View {
                         } label: {
                             LabeledContent("Off Symbol") {
                                 Image(systemName: offSymbolName)
+                                    .symbolRenderingMode(.hierarchical)
+                                    .foregroundStyle(.secondary)
+                                    .padding(6)
+                                    .glassEffect(LiquidGlassMaterial.regular, in: .rect(cornerRadius: 10))
                             }
                         }
                         TextField("On Label", text: $onLabel)
                         TextField("Off Label", text: $offLabel)
+                    }
+
+                    Picker("Tint", selection: $tint) {
+                        ForEach(ControlTintOption.allCases) { option in
+                            HStack {
+                                Circle().fill(option.systemColor).frame(width: 12, height: 12)
+                                Text(option.displayName)
+                            }
+                            .tag(option)
+                        }
                     }
                 }
 
@@ -86,6 +111,7 @@ struct ControlEditorView: View {
                     Button("Add Action", systemImage: "plus.circle") {
                         activeSheet = .addAction
                     }
+                    .buttonStyle(.glass)
                 }
 
                 Section("Security") {
@@ -127,6 +153,40 @@ struct ControlEditorView: View {
                 Text(saveErrorMessage ?? "")
             }
         }
+    }
+
+    private var previewTile: some View {
+        GlassEffectContainer(spacing: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Image(systemName: symbolName)
+                        .font(.title2.weight(.semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(tint.systemColor)
+                    Spacer()
+                    if template == .toggle {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(tint.systemColor)
+                    }
+                }
+                Spacer(minLength: 0)
+                Text(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Untitled Control" : name)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                Text(template == .toggle
+                     ? onLabel
+                     : (statusLabel.isEmpty ? template.displayName : statusLabel))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .padding(14)
+            .frame(width: 168, height: 128, alignment: .topLeading)
+            .glassEffect(LiquidGlassMaterial.interactive, in: .rect(cornerRadius: 22))
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Control preview")
     }
 
     private func actionEditorRow(action: Binding<ConfiguredAction>) -> some View {
@@ -209,6 +269,7 @@ struct ControlEditorView: View {
         statusLabel = control.statusLabel
         onLabel = control.onLabel
         offLabel = control.offLabel
+        tint = control.tint
         requiresUnlock = control.requiresUnlock
         confirmDestructive = control.confirmDestructive
         actions = control.actions
@@ -230,6 +291,7 @@ struct ControlEditorView: View {
             control.statusLabel = statusLabel
             control.onLabel = onLabel
             control.offLabel = offLabel
+            control.tint = tint
             control.requiresUnlock = requiresUnlock
             control.confirmDestructive = confirmDestructive
             control.actions = actions
@@ -243,6 +305,7 @@ struct ControlEditorView: View {
                 statusLabel: statusLabel,
                 onLabel: onLabel,
                 offLabel: offLabel,
+                tint: tint,
                 requiresUnlock: requiresUnlock,
                 confirmDestructive: confirmDestructive,
                 actions: actions
