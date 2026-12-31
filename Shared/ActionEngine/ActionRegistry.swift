@@ -191,7 +191,7 @@ enum ActionRegistry {
         let finalParameters = parameters.isEmpty && outputDrivenKinds.contains(kind)
             ? [p("text", "Input Text", "Text or {{output}}", "{{output}}")]
             : parameters
-        ActionDefinition(
+        return ActionDefinition(
             kind: kind,
             title: String(localized: String.LocalizationValue(title)),
             summary: String(localized: String.LocalizationValue(summary)),
